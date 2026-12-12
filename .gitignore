@@ -41,3 +41,8 @@ example
 # generated native folders
 /ios
 /android
+
+# OS / IDE
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
