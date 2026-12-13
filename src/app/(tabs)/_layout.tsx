@@ -1,0 +1,56 @@
+import { AppIcon, IconName } from '@/components/ui/icons';
+import { useTheme } from '@/theme/theme-provider';
+import { Tabs } from 'expo-router';
+
+type TabItem = {
+    name: string;
+    title: string;
+    icon: IconName;
+};
+
+const TAB_ITEMS: TabItem[] = [
+    { name: 'index', title: 'Trang chủ', icon: 'home' },
+    { name: 'calendar', title: 'Giao dịch', icon: 'wallet' },
+    { name: 'statistic', title: 'Thống kê', icon: 'chartPie' }
+];
+
+export default function TabLayout() {
+    const { theme } = useTheme();
+
+    return (
+        <Tabs
+            screenOptions={{
+                headerShown: false,
+                tabBarActiveTintColor: theme.primary,
+                tabBarInactiveTintColor: theme.textMuted,
+                tabBarStyle: {
+                    backgroundColor: theme.surface,
+                    borderTopColor: theme.surfaceStrong,
+                    height: 65,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                },
+                tabBarLabelStyle: {
+                    fontSize: 11,
+                    fontWeight: '500',
+                },
+            }}
+        >
+            {TAB_ITEMS.map((item) => (
+                <Tabs.Screen
+                    key={item.name}
+                    name={item.name}
+                    options={{
+                        title: item.title,
+                        tabBarIcon: ({ size }) => (
+                            <AppIcon
+                                name={item.icon}
+                                size={size}
+                            />
+                        ),
+                    }}
+                />
+            ))}
+        </Tabs>
+    );
+}

@@ -2,6 +2,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Transaction } from '../type';
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
@@ -50,10 +51,30 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         setSelectedDate(date);
         onSelectDate?.(date);
     };
+    const [transactionType, setTransactionType] = useState('income');
 
     return (
         <View className="px-4 py-2">
-            <MonthNavigator month={currentMonth} onChange={setCurrentMonth} />
+            <View className="flex-row items-center justify-between gap-4">
+
+                <View className="flex-1">
+                    <MonthNavigator
+                        month={currentMonth}
+                        onChange={setCurrentMonth}
+                    />
+                </View>
+                <View className='flex flex-row'>
+                    <SegmentedControl
+                        options={[
+                            { label: 'Day', value: 'income' },
+                            { label: 'Month', value: 'expense' },
+                        ]}
+                        value={transactionType}
+                        onChange={setTransactionType}
+                        size='md'
+                    />
+                </View>
+            </View>
             <SummaryRow expense={summary.expense} income={summary.income} />
 
             <View style={{ backgroundColor: theme.surface }} className="mt-4 rounded-xl p-4">

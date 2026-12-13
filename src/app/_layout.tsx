@@ -1,13 +1,12 @@
 import { ThemeProvider } from '@/theme/theme-provider';
-
 import { Stack } from 'expo-router';
-import "../global.css";
+import '../global.css';
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
       </Stack>
     </ThemeProvider>
   );
