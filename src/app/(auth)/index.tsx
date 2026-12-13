@@ -1,7 +1,7 @@
-import LoginScreen from '@/features/auth/Login';
+import CalendarScreen from '@/features/calendar/calendar-screen';
 
 export default function IndexPage() {
   return (
-    <LoginScreen />
+    <CalendarScreen />
   );
 }
