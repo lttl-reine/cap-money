@@ -1,2 +1,2 @@
 export const formatCurrency = (amount: number) =>
-    `${amount.toLocaleString('vi-VN')}đ`;
+    `${amount.toLocaleString('vi-VN')}₫`;

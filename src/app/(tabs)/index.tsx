@@ -1,8 +1,8 @@
-import CalendarScreen from '@/features/calendar/calendar-screen';
+import StatisticScreen from '@/features/statistic/statistic-screen';
 
 export default function IndexPage() {
 
     return (
-        <CalendarScreen />
+        <StatisticScreen />
     );
 }
