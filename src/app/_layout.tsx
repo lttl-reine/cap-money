@@ -7,6 +7,7 @@ export default function RootLayout() {
     <ThemeProvider>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="statistic/[id]" />
       </Stack>
     </ThemeProvider>
   );

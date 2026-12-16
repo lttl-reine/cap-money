@@ -1,6 +1,8 @@
 import { colors } from "@/theme/colors";
 import {
     AtSign,
+    Camera,
+    ChartNoAxesColumn,
     ChartPie,
     Check,
     ChevronLeft,
@@ -10,11 +12,14 @@ import {
     Flame,
     GalleryHorizontalEnd,
     Home,
+    Image,
     Landmark,
+    ListOrdered,
     Lock,
     Mail,
     MoveDownLeft,
     MoveUpRight,
+    ReceiptText,
     Search,
     ShoppingCart,
     User,
@@ -41,7 +46,12 @@ export const Icons = {
     downLeft: MoveDownLeft,
     upRight: MoveUpRight,
     home: Home,
-    chartPie: ChartPie
+    chartPie: ChartPie,
+    listOrder: ListOrdered,
+    chartNoAxes: ChartNoAxesColumn,
+    camera: Camera,
+    image: Image,
+    receipt: ReceiptText
 }
 
 export type IconName = keyof typeof Icons;

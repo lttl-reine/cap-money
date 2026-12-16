@@ -1,6 +1,7 @@
 import { Chip } from "@/components/ui/chip";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTheme } from "@/theme/theme-provider";
+import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
@@ -26,6 +27,13 @@ const StatisticScreen = () => {
         new Date(today.getFullYear(), today.getMonth(), 1),
     );
 
+    const handleCategoryPress = (statisticId: string) => {
+        router.push({
+            pathname: '/statistic/[id]',
+            params: { id: statisticId }
+        });
+    };
+
     const pieData = [
         {
             value: 47,
@@ -36,6 +44,39 @@ const StatisticScreen = () => {
         { value: 40, color: '#93FCF8', gradientCenterColor: '#3BE9DE' },
         { value: 16, color: '#BDB2FA', gradientCenterColor: '#8F80F3' },
         { value: 3, color: '#FFA5BA', gradientCenterColor: '#FF7F97' },
+    ];
+
+    const categories = [
+        {
+            id: 'food',
+            name: 'Ăn uống',
+            amount: 2500000,
+            percentage: 35,
+        },
+        {
+            id: 'shopping',
+            name: 'Mua sắm',
+            amount: 1800000,
+            percentage: 25,
+        },
+        {
+            id: 'transport',
+            name: 'Di chuyển',
+            amount: 1200000,
+            percentage: 17,
+        },
+        {
+            id: 'entertainment',
+            name: 'Giải trí',
+            amount: 900000,
+            percentage: 13,
+        },
+        {
+            id: 'other',
+            name: 'Khác',
+            amount: 700000,
+            percentage: 10,
+        },
     ];
 
     return (
@@ -91,9 +132,16 @@ const StatisticScreen = () => {
 
 
             </View>
-            <PercentageLabel label="Ăn uống" percentage={26} value={123532} />
-            <PercentageLabel label="Ăn uống" percentage={26} value={123532} />
-            <PercentageLabel label="Ăn uống" percentage={26} value={123532} />
+            {categories.map((item) => (
+                <PercentageLabel
+                    key={item.id}
+                    id={item.id}
+                    label={item.name}
+                    value={item.amount}
+                    percentage={item.percentage}
+                    onPress={handleCategoryPress}
+                />
+            ))}
         </ScrollView >
     );
 };
