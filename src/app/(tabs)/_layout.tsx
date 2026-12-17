@@ -11,7 +11,8 @@ type TabItem = {
 const TAB_ITEMS: TabItem[] = [
     { name: 'index', title: 'Trang chủ', icon: 'home' },
     { name: 'calendar', title: 'Giao dịch', icon: 'wallet' },
-    { name: 'statistic', title: 'Thống kê', icon: 'chartPie' }
+    { name: 'statistic', title: 'Thống kê', icon: 'chartPie' },
+    { name: 'account', title: 'Tài khoản', icon: 'creditCard' }
 ];
 
 export default function TabLayout() {

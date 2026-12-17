@@ -1,0 +1,90 @@
+import { db } from "@/services/firebase/config"
+import { getBackupCollection } from "@/services/firebase/firestore-paths"
+import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc } from "firebase/firestore"
+import { Account, CreateAccountData, UpdateAccountData } from "../types/account.type"
+
+// Collection refrence
+const getAccountsRef = (backupId: string) => {
+    return getBackupCollection(backupId, 'accounts')
+}
+
+// Get all accounts
+export const getAccounts = async (
+    backupId: string
+): Promise<Account[]> => {
+    const snapshot = await getDocs(getAccountsRef(backupId))
+
+    return snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data(),
+    })) as Account[];
+}
+
+// Get account by Id
+export const getAccountById = async (
+    backupId: string,
+    accountId: string
+): Promise<Account | null> => {
+    const accountRef = doc(
+        db,
+        'cloud_backups',
+        backupId,
+        'accounts',
+        accountId
+    );
+
+    const snapshot = await getDoc(accountRef);
+
+    if (!snapshot.exists()) {
+        return null;
+    }
+
+    return {
+        id: snapshot.id,
+        ...snapshot.data(),
+    } as Account;
+
+}
+
+// Create account
+export const createAccount = async (
+    backupId: string,
+    data: CreateAccountData,
+): Promise<string> => {
+    const docRef = await addDoc(getAccountsRef(backupId), data);
+
+    return docRef.id;
+};
+
+// Update account
+export const updateAccount = async (
+    backupId: string,
+    accountId: string,
+    data: UpdateAccountData,
+): Promise<void> => {
+    const accountRef = doc(
+        db,
+        'cloud_backups',
+        backupId,
+        'accounts',
+        accountId,
+    );
+
+    await updateDoc(accountRef, data);
+};
+
+// Delete account
+export const deleteAccount = async (
+    backupId: string,
+    accountId: string,
+): Promise<void> => {
+    const accountRef = doc(
+        db,
+        'cloud_backups',
+        backupId,
+        'accounts',
+        accountId,
+    );
+
+    await deleteDoc(accountRef);
+};

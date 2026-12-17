@@ -60,7 +60,6 @@ export function SegmentedControl<T extends string = string>({
                         key={option.value}
                         disabled={disabled}
                         onPress={() => {
-                            console.log(option.value, 'selected =', isSelected, 'value =', value);
                             onChange(option.value);
                         }}
                         accessibilityState={{ selected: isSelected, disabled }}

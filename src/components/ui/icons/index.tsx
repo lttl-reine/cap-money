@@ -1,5 +1,6 @@
 import { colors } from "@/theme/colors";
 import {
+    ArrowLeftRight,
     AtSign,
     Camera,
     ChartNoAxesColumn,
@@ -7,10 +8,14 @@ import {
     Check,
     ChevronLeft,
     ChevronRight,
+    CreditCard,
     Eye,
     EyeOff,
+    FileSpreadsheet,
     Flame,
     GalleryHorizontalEnd,
+    Gift,
+    GripVertical,
     Home,
     Image,
     Landmark,
@@ -19,11 +24,15 @@ import {
     Mail,
     MoveDownLeft,
     MoveUpRight,
+    Pencil,
+    PiggyBank,
+    Plus,
     ReceiptText,
     Search,
     ShoppingCart,
     User,
-    Wallet
+    Wallet,
+    WalletCards
 } from "lucide-react-native";
 
 
@@ -51,10 +60,23 @@ export const Icons = {
     chartNoAxes: ChartNoAxesColumn,
     camera: Camera,
     image: Image,
-    receipt: ReceiptText
+    receipt: ReceiptText,
+    creditCard: CreditCard,
+    walletCard: WalletCards,
+    fileSpreadsheet: FileSpreadsheet,
+    arrowLeftRight: ArrowLeftRight,
+    piggyBank: PiggyBank,
+    plus: Plus,
+    gripVertical: GripVertical,
+    pencil: Pencil,
+    gift: Gift
 }
 
 export type IconName = keyof typeof Icons;
+
+export const isValidIcon = (icon: string): icon is IconName => {
+    return icon in Icons;
+};
 
 type IconProps = {
     name: IconName;

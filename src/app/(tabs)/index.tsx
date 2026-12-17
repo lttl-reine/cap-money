@@ -1,8 +1,8 @@
-import StatisticScreen from '@/features/statistic/statistic-screen';
+import AccountPage from './account';
 
 export default function IndexPage() {
 
     return (
-        <StatisticScreen />
+        <AccountPage />
     );
 }
