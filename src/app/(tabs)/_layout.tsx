@@ -12,7 +12,8 @@ const TAB_ITEMS: TabItem[] = [
     { name: 'index', title: 'Trang chủ', icon: 'home' },
     { name: 'calendar', title: 'Giao dịch', icon: 'wallet' },
     { name: 'statistic', title: 'Thống kê', icon: 'chartPie' },
-    { name: 'account', title: 'Tài khoản', icon: 'creditCard' }
+    { name: 'account', title: 'Tài khoản', icon: 'bank' },
+    { name: 'budget', title: 'Ngân sách', icon: 'creditCard' }
 ];
 
 export default function TabLayout() {

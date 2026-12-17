@@ -26,10 +26,12 @@ import {
     MoveUpRight,
     Pencil,
     PiggyBank,
+    Pin,
     Plus,
     ReceiptText,
     Search,
     ShoppingCart,
+    Trash,
     User,
     Wallet,
     WalletCards
@@ -69,7 +71,9 @@ export const Icons = {
     plus: Plus,
     gripVertical: GripVertical,
     pencil: Pencil,
-    gift: Gift
+    gift: Gift,
+    pin: Pin,
+    trash: Trash
 }
 
 export type IconName = keyof typeof Icons;

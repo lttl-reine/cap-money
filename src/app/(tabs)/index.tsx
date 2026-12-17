@@ -1,8 +1,8 @@
-import AccountPage from './account';
+import BudgetPage from './budget';
 
 export default function IndexPage() {
 
     return (
-        <AccountPage />
+        <BudgetPage />
     );
 }
