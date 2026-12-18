@@ -1,9 +1,9 @@
 import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { IconName } from '@/components/ui/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getAccounts } from '../account/services/account-service';
 import { Account } from '../account/types/account.type';
 import { getAccountAmountByName, getTotalBalance } from '../account/utils/account.utils';
@@ -20,6 +20,7 @@ const CalendarScreen = () => {
     const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true)
+    const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
     const backupId = "dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86";
 
@@ -49,6 +50,16 @@ const CalendarScreen = () => {
         fetchTransactions();
     }, [backupId])
 
+    const filteredTransactions = useMemo(() => {
+        if (!selectedAccountId) {
+            return transactions;
+        }
+
+        return transactions.filter(
+            transaction => transaction.accountId === selectedAccountId,
+        );
+    }, [transactions, selectedAccountId]);
+
 
     return (
         <ScrollView
@@ -61,8 +72,21 @@ const CalendarScreen = () => {
             <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
 
             {/* Account chips */}
-            <View className="mx-4 mt-6 flex-row gap-4">
-                <Chip label="All" variant="outlined" size="md" leftIcon="gallery" selected />
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className="mt-6"
+                contentContainerClassName="px-4 gap-3"
+            >
+                <Chip
+                    label="All"
+                    variant="outlined"
+                    size="md"
+                    leftIcon="gallery"
+                    selected={selectedAccountId === null}
+                    onPress={() => setSelectedAccountId(null)}
+                />
+
                 {accounts.map(item => (
                     <Chip
                         key={item.id}
@@ -70,11 +94,13 @@ const CalendarScreen = () => {
                         variant="outlined"
                         size="md"
                         leftIcon={item.icon as IconName}
+                        selected={selectedAccountId === item.id}
+                        onPress={() => setSelectedAccountId(item.id)}
                     />
                 ))}
-            </View>
+            </ScrollView>
 
-            <CalendarGrid transactions={transactions} />
+            <CalendarGrid transactions={filteredTransactions} />
         </ScrollView>
     );
 };
