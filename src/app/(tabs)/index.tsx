@@ -1,8 +1,8 @@
-import BudgetPage from './budget';
+import { CategoryScreen } from '@/features/category/category-screen';
 
 export default function IndexPage() {
 
     return (
-        <BudgetPage />
+        <CategoryScreen />
     );
 }

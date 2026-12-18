@@ -9,11 +9,11 @@ type TabItem = {
 };
 
 const TAB_ITEMS: TabItem[] = [
-    { name: 'index', title: 'Trang chủ', icon: 'home' },
     { name: 'calendar', title: 'Giao dịch', icon: 'wallet' },
     { name: 'statistic', title: 'Thống kê', icon: 'chartPie' },
     { name: 'account', title: 'Tài khoản', icon: 'bank' },
-    { name: 'budget', title: 'Ngân sách', icon: 'creditCard' }
+    { name: 'budget', title: 'Ngân sách', icon: 'creditCard' },
+    { name: 'profile', title: 'Cài đặt', icon: 'user' }
 ];
 
 export default function TabLayout() {

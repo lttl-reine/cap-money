@@ -26,7 +26,7 @@ type IconButtonProps = Omit<PressableProps, 'style' | 'children'> & {
 
 function getVariantStyles(theme: ThemeColors) {
     return {
-        primary: { backgroundColor: theme.accent, borderColor: theme.accent, color: theme.accentForeground },
+        primary: { backgroundColor: theme.primary, borderColor: theme.accent, color: theme.accentForeground },
         secondary: { backgroundColor: theme.secondarySoft, borderColor: theme.secondarySoft, color: theme.secondary },
         outline: { backgroundColor: 'transparent', borderColor: theme.border, color: theme.text },
         ghost: { backgroundColor: 'transparent', borderColor: 'transparent', color: theme.mutedForeground },
