@@ -1,9 +1,12 @@
 import { useTheme } from '@/theme/theme-provider';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { getCategories } from '@/features/category/services/category-service';
+import { Category } from '@/features/category/types/category.type';
 import { Transaction } from '@/features/transaction/types/transaction.type';
+import { getDailySummary, getDailyTransactions } from '@/features/transaction/utils/transaction.utils';
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
 import { MonthNavigator } from './month-navigator';
@@ -44,7 +47,41 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         [transactions, currentMonth],
     );
 
+    const dailySummary = useMemo(
+        () => getDailySummary(transactions),
+        [transactions],
+    );
+
+    const dailyTransactions = useMemo(
+        () => getDailyTransactions(transactions),
+        [transactions],
+    );
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const backupId = 'dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86';
+    const fetchCategories = useCallback(async () => {
+        try {
+            setLoading(true);
+            setError(null);
+
+            const result = await getCategories(backupId);
+            setCategories(result);
+        } catch (err) {
+            console.error('Failed to fetch categories:', err);
+            setError('Không thể tải danh mục.');
+        } finally {
+            setLoading(false);
+        }
+    }, [backupId]);
+
+    useEffect(() => {
+        fetchCategories();
+    }, [fetchCategories]);
+
+
     const todayKey = getDateKey(today);
+
     const selectedKey = getDateKey(selectedDate);
 
     const handleSelect = (date: Date) => {
@@ -94,14 +131,29 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
                     <View key={weekIndex} className="flex-row">
                         {week.map((date) => {
                             const dateKey = getDateKey(date);
+                            const summary = dailySummary[dateKey];
+
                             return (
+                                // <CalendarDay
+                                //     key={dateKey}
+                                //     date={date}
+                                //     isCurrentMonth={date.getMonth() === currentMonth.getMonth()}
+                                //     isToday={getDateKey(date) === getDateKey(today)}
+                                //     isSelected={getDateKey(date) === getDateKey(selectedDate)}
+                                //     expense={summary?.expense ?? 0}
+                                //     income={summary?.income ?? 0}
+                                //     onPress={setSelectedDate}
+                                // />
+
                                 <CalendarDay
-                                    key={dateKey}
                                     date={date}
-                                    isCurrentMonth={date.getMonth() === month}
-                                    isToday={dateKey === todayKey}
-                                    isSelected={dateKey === selectedKey}
-                                    onPress={handleSelect}
+                                    isCurrentMonth={date.getMonth() === currentMonth.getMonth()}
+                                    isToday={getDateKey(date) === getDateKey(today)}
+                                    isSelected={getDateKey(date) === getDateKey(selectedDate)}
+                                    mode="transactions"
+                                    transactions={dailyTransactions[dateKey] ?? []}
+                                    categories={categories}
+                                    onPress={setSelectedDate}
                                 />
                             );
                         })}

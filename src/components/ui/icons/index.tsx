@@ -26,6 +26,7 @@ import {
     Clock,
     Coffee,
     CreditCard,
+    Drama,
     Dumbbell,
     Ellipsis,
     Eye,
@@ -179,6 +180,7 @@ export const Icons = {
     game: Zap,
     award: Award,
     star: Star,
+    drama: Drama,
 
     // Home & family
     family: UsersRound,
