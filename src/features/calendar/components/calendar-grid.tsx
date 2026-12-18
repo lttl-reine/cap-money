@@ -10,7 +10,7 @@ import { getDailySummary, getDailyTransactions } from '@/features/transaction/ut
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
 import { MonthNavigator } from './month-navigator';
-import { SummaryRow } from './summary-row';
+import { SummaryRow, TransactionFilter } from './summary-row';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -52,10 +52,6 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         [transactions],
     );
 
-    const dailyTransactions = useMemo(
-        () => getDailyTransactions(transactions),
-        [transactions],
-    );
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [categories, setCategories] = useState<Category[]>([]);
@@ -89,6 +85,24 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         onSelectDate?.(date);
     };
     const [transactionType, setTransactionType] = useState('income');
+    const [transactionFilter, setTransactionFilter] = useState<TransactionFilter>('all');
+
+    const filteredTransactions = useMemo(() => {
+        if (transactionFilter === 'all') {
+            return transactions;
+        }
+
+        return transactions.filter(transaction =>
+            transactionFilter === 'income'
+                ? transaction.type === 'INCOME'
+                : transaction.type === 'EXPENSE',
+        );
+    }, [transactions, transactionFilter]);
+
+    const dailyTransactions = useMemo(
+        () => getDailyTransactions(filteredTransactions),
+        [filteredTransactions],
+    );
 
     return (
         <View className="px-4 py-2">
@@ -112,7 +126,12 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
                     />
                 </View>
             </View>
-            <SummaryRow expense={summary.expense} income={summary.income} />
+            <SummaryRow
+                expense={summary.expense}
+                income={summary.income}
+                selected={transactionFilter}
+                onSelect={setTransactionFilter}
+            />
 
             <View style={{ backgroundColor: theme.surface }} className="mt-4 rounded-xl p-4">
                 {/* Weekday header */}

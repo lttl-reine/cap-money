@@ -32,7 +32,6 @@ export function TransactionStack({
                     categories,
                     transaction.customCategoryId ?? "food",
                 );
-                console.log(transaction.customCategoryId)
 
                 const isFirst = index === 0;
                 const isSingle = latestTransactions.length === 1;

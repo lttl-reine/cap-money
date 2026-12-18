@@ -37,7 +37,6 @@ export default function ProfileScreen() {
     const { theme } = useTheme();
 
     const handleItemPress = (key: string) => {
-        console.log('Profile item:', key);
 
         // TODO: Navigate to the corresponding screen
     };

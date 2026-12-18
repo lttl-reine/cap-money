@@ -1,29 +1,48 @@
-import { IconButton } from "@/components/ui/icon-button";
-import { useTheme } from "@/theme/theme-provider";
-import { formatCurrency } from "@/utils/format-currency";
-import { Text, View } from "react-native";
+import { IconButton } from '@/components/ui/icon-button';
+import { useTheme } from '@/theme/theme-provider';
+import { formatCurrency } from '@/utils/format-currency';
+import { Pressable, Text, View } from 'react-native';
 
+export type TransactionFilter = 'all' | 'income' | 'expense';
 
 type SummaryRowProps = {
     expense?: number;
     income?: number;
+    selected?: TransactionFilter;
+    onSelect?: (filter: TransactionFilter) => void;
 };
 
 export const SummaryRow = ({
     expense = 0,
     income = 0,
+    selected = 'all',
+    onSelect,
 }: SummaryRowProps) => {
     const { theme } = useTheme();
+
+    const handlePress = (target: 'income' | 'expense') => {
+        onSelect?.(selected === target ? 'all' : target);
+    };
+
+    const isExpenseActive = selected === 'expense';
+    const isIncomeActive = selected === 'income';
+
     return (
-        <View
-            className='flex-row items-center justify-between my-4 gap-2 '>
-            <View
+        <View className="flex-row items-center justify-between my-4 gap-2">
+            {/* Expense */}
+            <Pressable
+                onPress={() => handlePress('expense')}
                 style={{
                     backgroundColor: theme.surface,
-                    borderColor: theme.surfaceStrong
+                    borderColor: isExpenseActive
+                        ? theme.danger
+                        : theme.surfaceStrong,
+                    borderWidth: isExpenseActive ? 2 : 1,
+                    opacity: isIncomeActive ? 0.5 : 1,
                 }}
-                className='flex-row items-center gap-2 rounded-2xl py-2 px-6 border'>
-                <IconButton name='upRight' variant='danger' size='sm' />
+                className="flex-row items-center gap-2 rounded-2xl py-2 px-6"
+            >
+                <IconButton name="upRight" variant="danger" size="sm" />
                 <View>
                     <Text
                         style={{ color: theme.text }}
@@ -32,21 +51,28 @@ export const SummaryRow = ({
                         {formatCurrency(expense)}
                     </Text>
                     <Text
-                        style={{
-                            color: theme.danger
-                        }}
-                        className='text-md font-semibold'>
+                        style={{ color: theme.danger }}
+                        className="text-md font-semibold"
+                    >
                         Expense
                     </Text>
                 </View>
-            </View>
-            <View
+            </Pressable>
+
+            {/* Income */}
+            <Pressable
+                onPress={() => handlePress('income')}
                 style={{
                     backgroundColor: theme.surface,
-                    borderColor: theme.surfaceStrong
+                    borderColor: isIncomeActive
+                        ? theme.success
+                        : theme.surfaceStrong,
+                    borderWidth: isIncomeActive ? 2 : 1,
+                    opacity: isExpenseActive ? 0.5 : 1,
                 }}
-                className='flex-row items-center gap-2 rounded-2xl py-2 px-6 border'>
-                <IconButton name='downLeft' variant='success' size='sm' />
+                className="flex-row items-center gap-2 rounded-2xl py-2 px-6"
+            >
+                <IconButton name="downLeft" variant="success" size="sm" />
                 <View>
                     <Text
                         style={{ color: theme.text }}
@@ -55,15 +81,13 @@ export const SummaryRow = ({
                         {formatCurrency(income)}
                     </Text>
                     <Text
-                        style={{
-                            color: theme.success
-                        }}
-                        className='text-md font-semibold'>
+                        style={{ color: theme.success }}
+                        className="text-md font-semibold"
+                    >
                         Income
                     </Text>
                 </View>
-            </View>
-
+            </Pressable>
         </View>
     );
 };

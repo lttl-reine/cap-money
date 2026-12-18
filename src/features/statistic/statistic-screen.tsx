@@ -20,7 +20,6 @@ type Period = typeof navOptions[number]['value'];
 const StatisticScreen = () => {
     const { theme } = useTheme();
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
-    console.log('Current period:', selectedPeriod);
 
     const today = useMemo(() => new Date(), []);
     const [currentMonth, setCurrentMonth] = useState(

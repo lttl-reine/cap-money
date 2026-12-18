@@ -68,8 +68,7 @@ const AccountScreen = () => {
                 {/* Account */}
                 <View
                     style={{ backgroundColor: theme.primary }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4 "
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4 ">
                     <AppIcon name="walletCard" color={theme.text} size={24} />
 
                     <Text style={{ color: theme.text }} className="text-sm font-bold">
@@ -80,8 +79,7 @@ const AccountScreen = () => {
                 {/* Loan */}
                 <View
                     style={{ backgroundColor: theme.surface }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4 "
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4 ">
                     <AppIcon name="fileSpreadsheet" color={theme.primary} size={24} />
 
 
@@ -93,8 +91,7 @@ const AccountScreen = () => {
                 {/* Transfer history */}
                 <View
                     style={{ backgroundColor: theme.surface }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4"
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4">
                     <AppIcon name="arrowLeftRight" color={theme.primary} size={24} />
 
 

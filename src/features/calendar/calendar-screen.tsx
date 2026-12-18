@@ -2,6 +2,7 @@ import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
 import { ScrollView, View } from 'react-native';
 
+import { IconName } from '@/components/ui/icons';
 import { useEffect, useState } from 'react';
 import { getAccounts } from '../account/services/account-service';
 import { Account } from '../account/types/account.type';
@@ -62,6 +63,15 @@ const CalendarScreen = () => {
             {/* Account chips */}
             <View className="mx-4 mt-6 flex-row gap-4">
                 <Chip label="All" variant="outlined" size="md" leftIcon="gallery" selected />
+                {accounts.map(item => (
+                    <Chip
+                        key={item.id}
+                        label={item.name}
+                        variant="outlined"
+                        size="md"
+                        leftIcon={item.icon as IconName}
+                    />
+                ))}
             </View>
 
             <CalendarGrid transactions={transactions} />

@@ -74,8 +74,7 @@ const StatisticDetailScreen = (
                 {/* Total */}
                 <View
                     style={{ backgroundColor: theme.surface }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8"
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8">
                     <AppIcon name="listOrder" color={theme.primary} />
 
                     <Text style={{ color: theme.text }} className="text-xl font-bold">
@@ -90,8 +89,7 @@ const StatisticDetailScreen = (
                 {/* Average */}
                 <View
                     style={{ backgroundColor: theme.surface }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8"
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8">
                     <AppIcon name="chartNoAxes" color={theme.danger} />
 
                     <Text
@@ -111,8 +109,7 @@ const StatisticDetailScreen = (
                 {/* Photos */}
                 <View
                     style={{ backgroundColor: theme.surface }}
-                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8"
-                    onLayout={(e) => console.log('total', e.nativeEvent.layout.width, e.nativeEvent.layout.height)}>
+                    className="flex-1 basis-0 min-w-0 rounded-2xl items-center gap-2 p-4 mt-8">
                     <AppIcon name="camera" color={theme.error} />
 
                     <Text style={{ color: theme.text }} className="text-xl font-bold">
