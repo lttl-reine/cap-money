@@ -7,7 +7,6 @@ export type Category = {
 
     budget: number;
     colorHex: string;
-    iconName: string;
     icon: string;
 
     isSystem: boolean;

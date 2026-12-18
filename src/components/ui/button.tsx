@@ -41,7 +41,7 @@ type ButtonProps = {
 // Variant styles depend on the active theme
 function getVariantStyles(theme: ThemeColors) {
     return {
-        primary: { backgroundColor: theme.accent, borderColor: theme.accent, textColor: theme.accentForeground },
+        primary: { backgroundColor: theme.primary, borderColor: 'transparent', textColor: theme.muted },
         secondary: { backgroundColor: theme.secondarySoft, borderColor: theme.secondarySoft, textColor: theme.secondary },
         outline: { backgroundColor: 'transparent', borderColor: theme.border, textColor: theme.text },
         ghost: { backgroundColor: 'transparent', borderColor: 'transparent', textColor: theme.mutedForeground },

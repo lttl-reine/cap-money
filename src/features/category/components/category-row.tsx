@@ -1,71 +1,57 @@
-
-import { AppIcon, isValidIcon } from '@/components/ui/icons';
+import { AppIcon, IconName } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { hexToAlpha } from '@/utils/color';
+import { ComponentRef, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Category } from '../types/category.type';
+import { LayoutRect } from './category-action-menu';
 
-type CategoryRowProp = {
-    name: string;
-    iconName: string;
-    iconColor: string;
-    onPress?: () => void;
+type CategoryRowProps = {
+    category: Category;
+    onOpenMenu: (category: Category, anchor: LayoutRect) => void;
 };
 
-export const CategoryRow = ({
-    name,
-    iconName,
-    iconColor,
-    onPress,
-}: CategoryRowProp) => {
+export function CategoryRow({ category, onOpenMenu }: CategoryRowProps) {
     const { theme } = useTheme();
+    const menuButtonRef = useRef<ComponentRef<typeof View>>(null);
+
+    const handleOpenMenu = () => {
+        menuButtonRef.current?.measureInWindow((x, y, width, height) => {
+            onOpenMenu(category, { x, y, width, height });
+        });
+    };
 
     return (
-        <Pressable
-            onPress={onPress}
-            className="flex-row items-center gap-3 py-2"
-        >
-            {/* Drag icon */}
-            <AppIcon
-                name="gripVertical"
-                color={theme.textMuted}
-                size={18}
-            />
-
+        <View className="flex-row items-center py-3">
             {/* Category icon */}
             <View
-                className="w-12 h-12 rounded-full items-center justify-center"
-                style={{ backgroundColor: hexToAlpha(iconColor, '20') }}
+                className="w-11 h-11 rounded-xl items-center justify-center"
+                style={{ backgroundColor: hexToAlpha(category.colorHex) }}
             >
                 <AppIcon
-                    name={
-                        isValidIcon(iconName)
-                            ? iconName
-                            : 'bank'
-                    }
-                    size={24}
-                    color={iconColor}
+                    name={category.icon as IconName}
+                    size={22}
+                    color={category.colorHex || theme.textMuted}
                 />
             </View>
 
-            {/* Category info */}
-            <View className="flex-1 min-w-0 gap-1">
-                <Text
-                    numberOfLines={1}
-                    style={{ color: theme.text }}
-                    className="text-base font-semibold"
+            {/* Category name */}
+            <Text
+                className="flex-1 ml-3 font-medium"
+                style={{ color: theme.text }}
+            >
+                {category.name}
+            </Text>
+
+            {/* Menu button */}
+            <View ref={menuButtonRef} collapsable={false}>
+                <Pressable
+                    onPress={handleOpenMenu}
+                    className="w-9 h-9 items-center justify-center rounded-lg"
                 >
-                    {name}
-                </Text>
+                    <AppIcon name="more" size={19} color={theme.textMuted} />
+                </Pressable>
             </View>
-
-            {/* Edit icon */}
-            <View className="flex-row items-center pr-2">
-                <AppIcon
-                    name="pencil"
-                    color={theme.textMuted}
-                    size={12}
-                />
-            </View>
-        </Pressable>
+        </View>
     );
-};
+}

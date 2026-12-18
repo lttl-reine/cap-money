@@ -9,7 +9,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="statistic/[id]" />
         <Stack.Screen name="categories/index" />
-        <Stack.Screen name="categories/create" />
       </Stack>
     </ThemeProvider>
   );

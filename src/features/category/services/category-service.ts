@@ -1,4 +1,3 @@
-
 import { db } from '@/services/firebase/config';
 import {
     collection,
@@ -9,12 +8,25 @@ import {
     setDoc,
     updateDoc,
 } from 'firebase/firestore';
-import { Category, CreateCategoryData, UpdateCategoryData } from '../types/category.type';
-
+import {
+    Category,
+    CreateCategoryData,
+    UpdateCategoryData,
+} from '../types/category.type';
 
 // Collection reference
 const getCategoriesRef = (backupId: string) =>
     collection(db, 'cloud_backups', backupId, 'categories');
+
+// Document reference
+const getCategoryRef = (backupId: string, categoryId: string) =>
+    doc(db, 'cloud_backups', backupId, 'categories', categoryId);
+
+// Firestore does not accept `undefined` values, so strip them out
+const removeUndefined = <T extends object>(data: T): T =>
+    Object.fromEntries(
+        Object.entries(data).filter(([, value]) => value !== undefined),
+    ) as T;
 
 // Get all categories
 export const getCategories = async (
@@ -23,11 +35,14 @@ export const getCategories = async (
     const snapshot = await getDocs(getCategoriesRef(backupId));
 
     return snapshot.docs
-        .map((item) => ({
-            ...item.data(),
-            id: item.id,
-        }) as Category)
-        .sort((a, b) => a.order - b.order);
+        .map(
+            (item) =>
+                ({
+                    ...item.data(),
+                    id: item.id,
+                }) as Category,
+        )
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 };
 
 // Get category by ID
@@ -35,15 +50,7 @@ export const getCategoryById = async (
     backupId: string,
     categoryId: string,
 ): Promise<Category | null> => {
-    const categoryRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'categories',
-        categoryId,
-    );
-
-    const snapshot = await getDoc(categoryRef);
+    const snapshot = await getDoc(getCategoryRef(backupId, categoryId));
 
     if (!snapshot.exists()) return null;
 
@@ -60,12 +67,15 @@ export const createCategory = async (
 ): Promise<string> => {
     const categoryRef = doc(getCategoriesRef(backupId));
 
-    await setDoc(categoryRef, {
-        ...data,
-        id: categoryRef.id,
-        isSystem: false,
-        createdAt: Date.now(),
-    });
+    await setDoc(
+        categoryRef,
+        removeUndefined({
+            ...data,
+            id: categoryRef.id,
+            isSystem: false,
+            createdAt: Date.now(),
+        }),
+    );
 
     return categoryRef.id;
 };
@@ -76,15 +86,10 @@ export const updateCategory = async (
     categoryId: string,
     data: UpdateCategoryData,
 ): Promise<void> => {
-    const categoryRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'categories',
-        categoryId,
+    await updateDoc(
+        getCategoryRef(backupId, categoryId),
+        removeUndefined(data),
     );
-
-    await updateDoc(categoryRef, data);
 };
 
 // Delete category
@@ -92,13 +97,5 @@ export const deleteCategory = async (
     backupId: string,
     categoryId: string,
 ): Promise<void> => {
-    const categoryRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'categories',
-        categoryId,
-    );
-
-    await deleteDoc(categoryRef);
+    await deleteDoc(getCategoryRef(backupId, categoryId));
 };

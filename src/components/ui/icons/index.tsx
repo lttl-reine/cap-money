@@ -1,138 +1,210 @@
-import { colors } from "@/theme/colors";
+
+import { colors } from '@/theme/colors';
+
 import {
+    Activity,
+    Armchair,
     ArrowLeftRight,
     AtSign,
     Award,
+    Baby,
+    Bandage,
     Banknote,
+    Bike,
     BookOpen,
+    Briefcase,
     BusFront,
     Calendar,
     Camera,
+    CarFront,
     ChartNoAxesColumn,
     ChartPie,
     Check,
     ChevronLeft,
     ChevronRight,
+    CircleDollarSign,
+    Clock,
     Coffee,
     CreditCard,
-    DollarSign,
+    Dumbbell,
     Ellipsis,
     Eye,
     EyeOff,
-    FileSpreadsheet,
+    Film,
     Flame,
+    FlaskConical,
+    Flower2,
     GalleryHorizontalEnd,
     Gift,
-    Globe,
+    GraduationCap,
     Grid,
     GripVertical,
+    HandHeart,
+    Heart,
+    HeartPulse,
     HelpCircle,
     Home,
     Image,
     Info,
     Landmark,
+    Languages,
+    Laptop,
+    Leaf,
+    Lightbulb,
     Link,
     ListOrdered,
     Lock,
     Mail,
-    MoveDownLeft,
-    MoveUpRight,
+    MapPin,
+    Music,
     Palette,
+    PawPrint,
     Pencil,
     PiggyBank,
-    Pin,
+    Plane,
     Plus,
     ReceiptText,
     Repeat,
-    ScanHeart,
     Search,
     Settings,
-    Shapes,
-    Share,
+    Shirt,
+    ShoppingBag,
     ShoppingCart,
-    Smartphone,
+    Sofa,
+    Sparkles,
+    Sprout,
     Star,
     Sun,
+    Tag,
+    TrainFront,
     Trash,
     TvMinimalPlay,
-    User,
     Users,
+    UsersRound,
     Utensils,
     Wallet,
-    WalletCards
-} from "lucide-react-native";
+    WalletCards,
+    Wrench,
+    X,
+    Zap
+} from 'lucide-react-native';
 
+// =====================================
+// Icon registry
+// =====================================
 
 export const Icons = {
+    // General UI
     mail: Mail,
     lock: Lock,
     eye: Eye,
     eyeSlash: EyeOff,
     check: Check,
     at: AtSign,
-    user: User,
+    user: Users,
     search: Search,
-    cart: ShoppingCart,
-    flame: Flame,
-    bank: Landmark,
-    wallet: Wallet,
-    chevRight: ChevronRight,
+    plus: Plus,
+    x: X,
+    pencil: Pencil,
+    trash: Trash,
+    info: Info,
+    setting: Settings,
+    link: Link,
+    share: ArrowLeftRight,
+    more: Ellipsis,
+    gripVertical: GripVertical,
     chevLeft: ChevronLeft,
+    chevRight: ChevronRight,
     gallery: GalleryHorizontalEnd,
-    downLeft: MoveDownLeft,
-    upRight: MoveUpRight,
+
+    // Navigation
     home: Home,
     chartPie: ChartPie,
-    listOrder: ListOrdered,
     chartNoAxes: ChartNoAxesColumn,
+    listOrder: ListOrdered,
+    grid: Grid,
+
+    // Finance
+    wallet: Wallet,
+    walletCard: WalletCards,
+    bank: Landmark,
+    bankNote: Banknote,
+    creditCard: CreditCard,
+    piggyBank: PiggyBank,
+    receipt: ReceiptText,
+    dollarSign: CircleDollarSign,
+    repeat: Repeat,
+
+    // Food & drink
+    food: Utensils,
+    coffee: Coffee,
+
+    // Shopping
+    cart: ShoppingCart,
+    shoppingBag: ShoppingBag,
+    gift: Gift,
+    clothing: Shirt,
+    tag: Tag,
+
+    // Transportation
+    busFront: BusFront,
+    car: CarFront,
+    bike: Bike,
+    train: TrainFront,
+    plane: Plane,
+
+    // Education & work
+    education: BookOpen,
+    graduationCap: GraduationCap,
+    briefcase: Briefcase,
+    laptop: Laptop,
+    languages: Languages,
+    calculator: FlaskConical,
+
+    // Health & fitness
+    health: HeartPulse,
+    heart: Heart,
+    firstAid: Bandage,
+    medicine: Activity,
+    dumbbell: Dumbbell,
+
+    // Entertainment & lifestyle
+    entertainment: TvMinimalPlay,
+    film: Film,
+    music: Music,
+    game: Zap,
+    award: Award,
+    star: Star,
+
+    // Home & family
+    family: UsersRound,
+    baby: Baby,
+    homeLiving: Sofa,
+    furniture: Armchair,
+    cleaning: Sparkles,
+    flower: Flower2,
+    garden: Sprout,
+    pet: PawPrint,
+
+    // Personal & other
+    beauty: Palette,
+    lightbulb: Lightbulb,
+    sun: Sun,
+    flame: Flame,
+    mapPin: MapPin,
+    calendar: Calendar,
+    clock: Clock,
     camera: Camera,
     image: Image,
-    receipt: ReceiptText,
-    creditCard: CreditCard,
-    walletCard: WalletCards,
-    fileSpreadsheet: FileSpreadsheet,
-    arrowLeftRight: ArrowLeftRight,
-    piggyBank: PiggyBank,
-    plus: Plus,
-    gripVertical: GripVertical,
-    pencil: Pencil,
-    gift: Gift,
-    pin: Pin,
-    trash: Trash,
-    calendar: Calendar,
-    link: Link,
-    award: Award,
-    users: Users,
-    share: Share,
-    repeat: Repeat,
-    grid: Grid,
-    setting: Settings,
-    globe: Globe,
-    sun: Sun,
-    palette: Palette,
-    dollarSign: DollarSign,
-    helpCircle: HelpCircle,
-    star: Star,
-    shapes: Shapes,
-    // category icon
-    busFront: BusFront,
-    shoppingCart: ShoppingCart,
-    bankNote: Banknote,
-    more: Ellipsis,
-    health: ScanHeart,
-    food: Utensils,
-    entertainment: TvMinimalPlay,
-    education: BookOpen,
-    coffee: Coffee,
-    info: Info,
-    smartphone: Smartphone,
-    favourite: Star
-}
+    leaf: Leaf,
+    wrench: Wrench,
+    handHeart: HandHeart,
+} as const;
 
 export type IconName = keyof typeof Icons;
 
 export const isValidIcon = (icon: string): icon is IconName => {
-    return icon in Icons;
+    return Object.prototype.hasOwnProperty.call(Icons, icon);
 };
 
 type IconProps = {
@@ -142,8 +214,13 @@ type IconProps = {
     fill?: string;
 };
 
-export function AppIcon({ name, color, size = 20, fill = "none" }: IconProps) {
-    const Icon = Icons[name];
+export function AppIcon({
+    name,
+    color,
+    size = 20,
+    fill = 'none',
+}: IconProps) {
+    const Icon = Icons[name] ?? HelpCircle;
 
     return (
         <Icon
