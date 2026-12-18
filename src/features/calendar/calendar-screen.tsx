@@ -2,21 +2,52 @@ import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
 import { ScrollView, View } from 'react-native';
 
+import { useEffect, useState } from 'react';
+import { getAccounts } from '../account/services/account-service';
+import { Account } from '../account/types/account.type';
+import { getAccountAmountByName, getTotalBalance } from '../account/utils/account.utils';
+import { getTransactions } from '../transaction/services/transaction-service';
+import { Transaction } from '../transaction/types/transaction.type';
 import { BalanceCard } from './components/balance-card';
 import { CalendarGrid } from './components/calendar-grid';
 import CalendarHeader from './components/calendar-header';
 import { StatusBadges } from './components/status-badges';
-import { Transaction } from './type';
-
-// Dữ liệu giả để chạy thử, thay bằng dữ liệu thật khi có API/store
-const MOCK_TRANSACTIONS: Transaction[] = [
-    { id: '1', date: '2026-12-13', amount: 140000, type: 'expense' },
-    { id: '2', date: '2026-12-05', amount: 1129321, type: 'income' },
-    { id: '3', date: '2026-12-02', amount: 320000, type: 'expense' },
-];
 
 const CalendarScreen = () => {
     const { theme } = useTheme();
+
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
+    const [accounts, setAccounts] = useState<Account[]>([]);
+    const [loading, setLoading] = useState(true)
+
+    const backupId = "dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86";
+
+    useEffect(() => {
+        const fetchTransactions = async () => {
+            try {
+                const data = await getTransactions(backupId);
+                setTransactions(data);
+            } catch (error) {
+                console.error('Failed to fetch transactions: ', error);
+            } finally {
+                setLoading(false)
+            }
+        };
+        const fetchAccounts = async () => {
+            try {
+                const data = await getAccounts(backupId);
+                setAccounts(data);
+            } catch (error) {
+                console.error('Failed to fetch accounts: ', error);
+            } finally {
+                setLoading(false)
+            }
+        };
+
+        fetchAccounts();
+        fetchTransactions();
+    }, [backupId])
+
 
     return (
         <ScrollView
@@ -26,14 +57,14 @@ const CalendarScreen = () => {
         >
             <CalendarHeader />
             <StatusBadges todayExpense={140000} streak={2} />
-            <BalanceCard totalBalance={123213123} bankBalance={123213123} cashBalance={123213123} />
+            <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
 
             {/* Account chips */}
             <View className="mx-4 mt-6 flex-row gap-4">
                 <Chip label="All" variant="outlined" size="md" leftIcon="gallery" selected />
             </View>
 
-            <CalendarGrid transactions={MOCK_TRANSACTIONS} />
+            <CalendarGrid transactions={transactions} />
         </ScrollView>
     );
 };

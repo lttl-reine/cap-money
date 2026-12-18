@@ -1,4 +1,5 @@
-import { Transaction } from "../type";
+import { Transaction } from "@/features/transaction/types/transaction.type";
+
 
 export function getCalendarDays(year: number, month: number) {
     // Ngày đầu tiên của tháng
@@ -21,24 +22,43 @@ export function getCalendarDays(year: number, month: number) {
     });
 }
 
-export function getDateKey(date: Date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+export function getMonthKey(date: Date | number): string {
+    const d = new Date(date);
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+
+    return `${year}-${month}`;
+}
+
+export function getDateKey(date: Date | number): string {
+    const d = new Date(date);
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
 
     return `${year}-${month}-${day}`;
 }
 
-export function getMonthSummary(transactions: Transaction[], month: Date) {
-    // So sánh theo chuỗi 'YYYY-MM' để không dính lỗi múi giờ
-    const monthKey = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+export function getMonthSummary(
+    transactions: Transaction[],
+    month: Date,
+) {
+    const monthKey = getMonthKey(month);
 
     let expense = 0;
     let income = 0;
+
     for (const t of transactions) {
-        if (!t.date.startsWith(monthKey)) continue;
-        if (t.type === 'expense') expense += t.amount;
-        else income += t.amount;
+        if (getMonthKey(t.date) !== monthKey) continue;
+
+        if (t.type === 'EXPENSE') {
+            expense += t.amount;
+        } else {
+            income += t.amount;
+        }
     }
+
     return { expense, income };
 }

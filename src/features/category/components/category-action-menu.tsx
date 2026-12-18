@@ -52,9 +52,9 @@ export function CategoryActionMenu({
 
     const right = anchor
         ? Math.max(
-              MENU_EDGE_PADDING,
-              windowWidth - (anchor.x + anchor.width),
-          )
+            MENU_EDGE_PADDING,
+            windowWidth - (anchor.x + anchor.width),
+        )
         : MENU_EDGE_PADDING;
 
     const minTop = insets.top + MENU_EDGE_PADDING;

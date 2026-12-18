@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { Transaction } from '../type';
+import { Transaction } from '@/features/transaction/types/transaction.type';
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
 import { MonthNavigator } from './month-navigator';

@@ -56,6 +56,8 @@ import {
     Lock,
     Mail,
     MapPin,
+    MoveDownLeft,
+    MoveUpRight,
     Music,
     Palette,
     PawPrint,
@@ -116,6 +118,8 @@ export const Icons = {
     chevLeft: ChevronLeft,
     chevRight: ChevronRight,
     gallery: GalleryHorizontalEnd,
+    upRight: MoveUpRight,
+    downLeft: MoveDownLeft,
 
     // Navigation
     home: Home,
