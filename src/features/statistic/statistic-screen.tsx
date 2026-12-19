@@ -1,14 +1,20 @@
 import { Chip } from "@/components/ui/chip";
+import { IconName } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTheme } from "@/theme/theme-provider";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
+import { Account } from "../account/types/account.type";
 import { MonthNavigator } from "../calendar/components/month-navigator";
 import { SummaryRow } from "../calendar/components/summary-row";
+import { Category } from "../category/types/category.type";
+import { Transaction } from "../transaction/types/transaction.type";
 import { FinancialOverviewCard } from "./components/financial-overview-card";
 import { PercentageLabel } from "./components/percentage-label";
+import { getDateRange } from "./utils/statistic-date";
+import { getCategoryStatistics, getTransactionSummary } from "./utils/statistic-utils";
 const navOptions = [
     { label: 'Tháng', value: 'month' },
     { label: 'Năm', value: 'year' },
@@ -17,7 +23,13 @@ const navOptions = [
 
 type Period = typeof navOptions[number]['value'];
 
-const StatisticScreen = () => {
+type StatisticProp = {
+    accounts: Account[],
+    transactions: Transaction[],
+    categories: Category[];
+    isLoading?: boolean
+}
+const StatisticScreen = ({ accounts, transactions, categories, isLoading }: StatisticProp) => {
     const { theme } = useTheme();
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
 
@@ -26,6 +38,71 @@ const StatisticScreen = () => {
         new Date(today.getFullYear(), today.getMonth(), 1),
     );
 
+    const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+    console.log('StatisticScreen categories:', categories.length);
+    // Lọc theo Account
+    const accountTransactions = useMemo(() => {
+        if (!selectedAccountId) {
+            return transactions;
+        }
+
+        return transactions.filter(
+            transaction =>
+                transaction.accountId === selectedAccountId,
+        );
+    }, [transactions, selectedAccountId]);
+
+    // Lọc theo thời gian
+    const filteredTransactions = useMemo(() => {
+        const range = getDateRange(
+            selectedPeriod,
+            currentMonth,
+            today,
+        );
+
+        if (!range) {
+            return accountTransactions;
+        }
+
+        return accountTransactions.filter(transaction => {
+            return (
+                transaction.date >= range.start &&
+                transaction.date < range.end
+            );
+        });
+    }, [
+        accountTransactions,
+        selectedPeriod,
+        currentMonth,
+        today,
+    ]);
+
+    // Tổng Income / Expense / Balance
+    const summary = useMemo(
+        () => getTransactionSummary(filteredTransactions),
+        [filteredTransactions],
+    );
+
+    // Tổng Expense theo Category
+    const categoryStatistics = useMemo(
+        () => getCategoryStatistics(
+            filteredTransactions,
+            categories,
+        ),
+        [filteredTransactions, categories],
+    );
+
+    const pieData = useMemo(
+        () =>
+            categoryStatistics.map(item => ({
+                value: item.amount,
+                color: item.colorHex,
+                text: item.name,
+            })),
+        [categoryStatistics],
+    );
+
+
     const handleCategoryPress = (statisticId: string) => {
         router.push({
             pathname: '/statistic/[id]',
@@ -33,50 +110,7 @@ const StatisticScreen = () => {
         });
     };
 
-    const pieData = [
-        {
-            value: 47,
-            color: '#009FFF',
-            gradientCenterColor: '#006DFF',
-            focused: true,
-        },
-        { value: 40, color: '#93FCF8', gradientCenterColor: '#3BE9DE' },
-        { value: 16, color: '#BDB2FA', gradientCenterColor: '#8F80F3' },
-        { value: 3, color: '#FFA5BA', gradientCenterColor: '#FF7F97' },
-    ];
 
-    const categories = [
-        {
-            id: 'food',
-            name: 'Ăn uống',
-            amount: 2500000,
-            percentage: 35,
-        },
-        {
-            id: 'shopping',
-            name: 'Mua sắm',
-            amount: 1800000,
-            percentage: 25,
-        },
-        {
-            id: 'transport',
-            name: 'Di chuyển',
-            amount: 1200000,
-            percentage: 17,
-        },
-        {
-            id: 'entertainment',
-            name: 'Giải trí',
-            amount: 900000,
-            percentage: 13,
-        },
-        {
-            id: 'other',
-            name: 'Khác',
-            amount: 700000,
-            percentage: 10,
-        },
-    ];
 
     return (
         <ScrollView
@@ -95,15 +129,45 @@ const StatisticScreen = () => {
 
             <MonthNavigator month={currentMonth} onChange={setCurrentMonth} />
             {/* Account chips */}
-            <View className="mt-6 flex-row gap-4">
-                <Chip label="All" variant="outlined" size="lg" leftIcon="gallery" selected />
-            </View>
+            {/* Account chips */}
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className="mt-6"
+                contentContainerClassName="px-4 gap-3"
+            >
+                <Chip
+                    label="All"
+                    variant="outlined"
+                    size="md"
+                    leftIcon="gallery"
+                    selected={selectedAccountId === null}
+                    onPress={() => setSelectedAccountId(null)}
+                />
+
+                {accounts.map(item => (
+                    <Chip
+                        key={item.id}
+                        label={item.name}
+                        variant="outlined"
+                        size="md"
+                        leftIcon={item.icon as IconName}
+                        selected={selectedAccountId === item.id}
+                        onPress={() => setSelectedAccountId(item.id)}
+                    />
+                ))}
+            </ScrollView>
             <View>
-                <SummaryRow expense={12302123} income={12302123} />
-            </View>
+                <SummaryRow
+                    expense={summary.expense}
+                    income={summary.income}
+                />            </View>
             <View>
-                <FinancialOverviewCard></FinancialOverviewCard>
-            </View>
+                <FinancialOverviewCard
+                    income={summary.income}
+                    expense={summary.expense}
+                    balance={summary.balance}
+                />            </View>
             <View style={{ backgroundColor: theme.background, padding: 20, alignItems: 'center' }}>
                 <PieChart
                     data={pieData}
@@ -113,28 +177,33 @@ const StatisticScreen = () => {
                     innerCircleColor={theme.background}
                     strokeWidth={6}
                     strokeColor={theme.background}
-                    centerLabelComponent={() => {
-                        return (
-                            <View className="jusify-center items-center">
-                                <Text style={{ color: theme.textMuted }}
-                                    className="font-normal text-sm">Expense</Text>
-                                <Text
-                                    style={{ color: theme.danger }}
-                                    className="font-bold text-lg">
-                                    123.412.12
-                                </Text>
+                    centerLabelComponent={() => (
+                        <View className="items-center justify-center">
+                            <Text
+                                className="text-sm"
+                                style={{ color: theme.textMuted }}
+                            >
+                                Expense
+                            </Text>
 
-                            </View>
-                        );
-                    }}
+                            <Text
+                                className="text-lg font-bold"
+                                style={{ color: theme.danger }}
+                            >
+                                {summary.expense.toLocaleString('vi-VN')}
+                            </Text>
+                        </View>
+                    )}
                 />
 
 
             </View>
-            {categories.map((item) => (
+            {categoryStatistics.map(item => (
                 <PercentageLabel
                     key={item.id}
                     id={item.id}
+                    icon={item.icon as IconName}
+                    color={item.colorHex}
                     label={item.name}
                     value={item.amount}
                     percentage={item.percentage}

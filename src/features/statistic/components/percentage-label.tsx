@@ -1,11 +1,14 @@
-import { AppIcon } from '@/components/ui/icons';
+import { AppIcon, IconName } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
+import { hexToAlpha } from '@/utils/color';
 import { formatCurrency } from '@/utils/format-currency';
 import { Pressable, Text, View } from 'react-native';
 
 type PercentageLabelProps = {
     id: string;
     label: string;
+    icon: IconName,
+    color: string,
     percentage?: number;
     value?: number;
     onPress?: (categoryId: string) => void;
@@ -14,6 +17,8 @@ type PercentageLabelProps = {
 export const PercentageLabel = ({
     id,
     label,
+    icon,
+    color,
     percentage = 0,
     value = 12341,
     onPress,
@@ -27,10 +32,10 @@ export const PercentageLabel = ({
         >
             {/* Icon */}
             <View
-                style={{ backgroundColor: theme.dangerSoft }}
+                style={{ backgroundColor: hexToAlpha(color) }}
                 className="w-12 h-12 rounded-full items-center justify-center"
             >
-                <AppIcon name="wallet" size={22} color={theme.danger} />
+                <AppIcon name={icon} size={22} color={color} />
             </View>
 
             {/* Content */}
@@ -52,11 +57,20 @@ export const PercentageLabel = ({
                 </View>
 
                 <View className="flex-row items-center gap-4">
-                    <View
-                        className="h-[4px] flex-1 rounded-full"
-                        style={{ backgroundColor: theme.danger }}
-                    />
+                    {/* Progress bar */}
+                    <View className="h-[4px] flex-1 rounded-full overflow-hidden"
+                        style={{ backgroundColor: theme.border }}
+                    >
+                        <View
+                            className="h-full rounded-full"
+                            style={{
+                                width: `${Math.min(Math.max(percentage, 0), 100)}%`,
+                                backgroundColor: color,
+                            }}
+                        />
+                    </View>
 
+                    {/* Percentage */}
                     <Text
                         style={{ color: theme.textMuted }}
                         className="font-bold text-sm"

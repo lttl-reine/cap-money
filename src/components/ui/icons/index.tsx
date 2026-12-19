@@ -74,6 +74,7 @@ import {
     Shirt,
     ShoppingBag,
     ShoppingCart,
+    Smartphone,
     Sofa,
     Sparkles,
     Sprout,
@@ -209,6 +210,7 @@ export const Icons = {
     leaf: Leaf,
     wrench: Wrench,
     handHeart: HandHeart,
+    phone: Smartphone
 } as const;
 
 export type IconName = keyof typeof Icons;
@@ -239,4 +241,8 @@ export function AppIcon({
             fill={fill}
         />
     );
+}
+
+export function normalizeIconName(iconName: string): string {
+    return iconName.trim().toLowerCase();
 }

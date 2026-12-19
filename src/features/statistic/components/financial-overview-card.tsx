@@ -3,11 +3,13 @@ import { formatCurrency } from '@/utils/format-currency';
 import { Text, View } from 'react-native';
 
 type BalanceCardProps = {
-    currentBalance?: number
+    balance: number,
+    income?: number,
+    expense?: number
 }
 export const FinancialOverviewCard = (
     {
-        currentBalance = 123421213
+        balance = 0, income, expense
     }: BalanceCardProps) => {
     const { theme } = useTheme();
     return (
@@ -31,7 +33,7 @@ export const FinancialOverviewCard = (
                             color: theme.success
                         }}
                         className='font-semibold text-xl'>
-                        {formatCurrency(currentBalance)}
+                        {formatCurrency(balance)}
                     </Text>
                 </View>
             </View>

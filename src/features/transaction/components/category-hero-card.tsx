@@ -19,15 +19,6 @@ export function CategoryHeroCard({
     onChangeDetails,
     theme,
 }: CategoryHeroProps) {
-
-    console.log({
-        AppIcon,
-        Input,
-        LinearGradient,
-        Image,
-        Text,
-        View,
-    });
     return (
         <View className="relative w-full h-[35%] rounded-xl overflow-hidden bg-blue-400">
             {/* Lớp nền: có ảnh thì hiện ảnh, không có thì hiện cụm icon + tên + số tiền */}

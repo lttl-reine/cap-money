@@ -46,3 +46,8 @@ example
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# storage
+data/storage.json
+
+.env
