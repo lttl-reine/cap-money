@@ -31,6 +31,7 @@ import {
     Ellipsis,
     Eye,
     EyeOff,
+    FileSpreadsheet,
     Film,
     Flame,
     FlaskConical,
@@ -121,6 +122,9 @@ export const Icons = {
     gallery: GalleryHorizontalEnd,
     upRight: MoveUpRight,
     downLeft: MoveDownLeft,
+    fileSpreadsheet: FileSpreadsheet,
+    arrowLeftRight: ArrowLeftRight,
+
 
     // Navigation
     home: Home,

@@ -2,11 +2,10 @@ import { Button } from '@/components/ui/button';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useTheme } from '@/theme/theme-provider';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { AccountOverview } from './components/account-overview';
 import { AccountRow } from './components/account-row';
-import { getAccounts } from './services/account-service';
 import { Account } from './types/account.type';
 
 
@@ -18,8 +17,12 @@ const navOptions = [
 
 type Period = typeof navOptions[number]['value'];
 
+type AccountProp = {
+    accounts: Account[],
+    isLoading?: boolean
+}
 
-const AccountScreen = () => {
+const AccountScreen = ({ accounts, isLoading }: AccountProp) => {
     const { theme } = useTheme();
 
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
@@ -28,27 +31,6 @@ const AccountScreen = () => {
     const [currentMonth, setCurrentMonth] = useState(
         new Date(today.getFullYear(), today.getMonth(), 1),
     );
-
-    // get account info
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [loading, setLoading] = useState(true)
-
-    const backupId = "dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86";
-
-    useEffect(() => {
-        const fetchAccounts = async () => {
-            try {
-                const data = await getAccounts(backupId);
-                setAccounts(data);
-            } catch (error) {
-                console.error('Failed to fetch accounts: ', error);
-            } finally {
-                setLoading(false)
-            }
-        };
-
-        fetchAccounts();
-    }, [backupId])
 
     // total amount
     const totalBalance = accounts.reduce((total, account) => {

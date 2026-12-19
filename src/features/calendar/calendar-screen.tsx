@@ -4,52 +4,24 @@ import { ScrollView, View } from 'react-native';
 
 import { FloatingButton } from '@/components/ui/floating-button';
 import { IconName } from '@/components/ui/icons';
-import { useEffect, useMemo, useState } from 'react';
-import { getAccounts } from '../account/services/account-service';
+import { useMemo, useState } from 'react';
 import { Account } from '../account/types/account.type';
 import { getAccountAmountByName, getTotalBalance } from '../account/utils/account.utils';
-import { getTransactions } from '../transaction/services/transaction-service';
 import { Transaction } from '../transaction/types/transaction.type';
 import { BalanceCard } from './components/balance-card';
 import { CalendarGrid } from './components/calendar-grid';
 import CalendarHeader from './components/calendar-header';
 import { StatusBadges } from './components/status-badges';
 
-const CalendarScreen = () => {
+type CalendarProp = {
+    transactions: Transaction[],
+    accounts: Account[],
+    isLoading?: boolean
+}
+const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => {
     const { theme } = useTheme();
 
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [loading, setLoading] = useState(true)
     const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
-
-    const backupId = "dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86";
-
-    useEffect(() => {
-        const fetchTransactions = async () => {
-            try {
-                const data = await getTransactions(backupId);
-                setTransactions(data);
-            } catch (error) {
-                console.error('Failed to fetch transactions: ', error);
-            } finally {
-                setLoading(false)
-            }
-        };
-        const fetchAccounts = async () => {
-            try {
-                const data = await getAccounts(backupId);
-                setAccounts(data);
-            } catch (error) {
-                console.error('Failed to fetch accounts: ', error);
-            } finally {
-                setLoading(false)
-            }
-        };
-
-        fetchAccounts();
-        fetchTransactions();
-    }, [backupId])
 
     const filteredTransactions = useMemo(() => {
         if (!selectedAccountId) {

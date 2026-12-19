@@ -1,33 +1,14 @@
 import { useTheme } from "@/theme/theme-provider";
-import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { BudgetRow } from "./components/budget-row";
-import { getBudgets } from "./services/budget-service";
 import { Budget } from "./types/budget.type";
 
-const BudgetScreen = () => {
+type BudgetProp = {
+    budgets: Budget[],
+    isLoading?: boolean
+}
+const BudgetScreen = ({ budgets, isLoading }: BudgetProp) => {
     const { theme } = useTheme();
-
-    // get budget info
-    const [budgets, setBudgets] = useState<Budget[]>([]);
-    const [loading, setLoading] = useState(true)
-
-    const backupId = "dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86";
-
-    useEffect(() => {
-        const fetchBudgets = async () => {
-            try {
-                const data = await getBudgets(backupId);
-                setBudgets(data);
-            } catch (error) {
-                console.error('Failed to fetch accounts: ', error);
-            } finally {
-                setLoading(false)
-            }
-        };
-
-        fetchBudgets();
-    }, [backupId])
     return (
         <ScrollView
             style={{ backgroundColor: theme.background }}
