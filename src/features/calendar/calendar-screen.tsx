@@ -1,7 +1,8 @@
 import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { FloatingButton } from '@/components/ui/floating-button';
 import { IconName } from '@/components/ui/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { getAccounts } from '../account/services/account-service';
@@ -62,46 +63,53 @@ const CalendarScreen = () => {
 
 
     return (
-        <ScrollView
+        <View
+            className="flex-1 relative"
             style={{ backgroundColor: theme.background }}
-            className="w-full flex-1"
-            contentContainerClassName="pb-8"
         >
-            <CalendarHeader />
-            <StatusBadges todayExpense={140000} streak={2} />
-            <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
-
-            {/* Account chips */}
             <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="mt-6"
-                contentContainerClassName="px-4 gap-3"
+                style={{ backgroundColor: theme.background }}
+                className="flex-1"
+                contentContainerClassName="pb-8"
             >
-                <Chip
-                    label="All"
-                    variant="outlined"
-                    size="md"
-                    leftIcon="gallery"
-                    selected={selectedAccountId === null}
-                    onPress={() => setSelectedAccountId(null)}
-                />
+                <CalendarHeader />
+                <StatusBadges todayExpense={140000} streak={2} />
+                <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
 
-                {accounts.map(item => (
+                {/* Account chips */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    className="mt-6"
+                    contentContainerClassName="px-4 gap-3"
+                >
                     <Chip
-                        key={item.id}
-                        label={item.name}
+                        label="All"
                         variant="outlined"
                         size="md"
-                        leftIcon={item.icon as IconName}
-                        selected={selectedAccountId === item.id}
-                        onPress={() => setSelectedAccountId(item.id)}
+                        leftIcon="gallery"
+                        selected={selectedAccountId === null}
+                        onPress={() => setSelectedAccountId(null)}
                     />
-                ))}
+
+                    {accounts.map(item => (
+                        <Chip
+                            key={item.id}
+                            label={item.name}
+                            variant="outlined"
+                            size="md"
+                            leftIcon={item.icon as IconName}
+                            selected={selectedAccountId === item.id}
+                            onPress={() => setSelectedAccountId(item.id)}
+                        />
+                    ))}
+                </ScrollView>
+
+                <CalendarGrid transactions={filteredTransactions} />
             </ScrollView>
 
-            <CalendarGrid transactions={filteredTransactions} />
-        </ScrollView>
+            <FloatingButton label="+" />
+        </View>
     );
 };
 

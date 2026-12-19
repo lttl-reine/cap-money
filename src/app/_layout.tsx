@@ -6,9 +6,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="categories" />
         <Stack.Screen name="statistic/[id]" />
-        <Stack.Screen name="categories/index" />
+        <Stack.Screen name="transaction" />
       </Stack>
     </ThemeProvider>
   );
