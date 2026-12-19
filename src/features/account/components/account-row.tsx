@@ -1,5 +1,6 @@
 import { AppIcon, IconName } from '@/components/ui/icons'
 import { useTheme } from '@/theme/theme-provider'
+import { hexToAlpha } from '@/utils/color'
 import { formatCurrency } from '@/utils/format-currency'
 import { Text, View } from 'react-native'
 
@@ -14,6 +15,7 @@ export const AccountRow = (
     { name, icon, amount = 0, iconColor }: AccountProp
 ) => {
     const { theme } = useTheme();
+
     return (
         <View
             style={{ backgroundColor: theme.surface }}
@@ -32,7 +34,7 @@ export const AccountRow = (
             {/* Left content */}
             <View className="flex-1 flex-row items-center gap-2 min-w-0 ml-2">
                 <View
-                    style={{ backgroundColor: theme.successSoft }}
+                    style={{ backgroundColor: hexToAlpha(iconColor) }}
                     className="w-16 h-16 rounded-2xl items-center justify-center my-2"
                 >
                     <AppIcon name={icon ?? 'wallet'} size={24} color={iconColor} />

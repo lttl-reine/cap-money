@@ -123,7 +123,6 @@ const AccountScreen = ({ accounts, isLoading }: AccountProp) => {
                             : 'bank'}
                         iconColor={item.colorHex}
                     />
-
                 ))}
             </View>
         </ScrollView>
