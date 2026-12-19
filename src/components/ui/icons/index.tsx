@@ -65,6 +65,7 @@ import {
     PawPrint,
     Pencil,
     PiggyBank,
+    Pin,
     Plane,
     Plus,
     ReceiptText,
@@ -125,6 +126,7 @@ export const Icons = {
     downLeft: MoveDownLeft,
     fileSpreadsheet: FileSpreadsheet,
     arrowLeftRight: ArrowLeftRight,
+    pin: Pin,
 
 
     // Navigation

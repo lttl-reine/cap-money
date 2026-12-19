@@ -1,14 +1,21 @@
 import { useTheme } from "@/theme/theme-provider";
 import { ScrollView, Text, View } from "react-native";
+import { Category } from "../category/types/category.type";
+import { Transaction } from "../transaction/types/transaction.type";
 import { BudgetRow } from "./components/budget-row";
 import { Budget } from "./types/budget.type";
+import { getBudgetDaysRemaining, getBudgetSpentAmount } from "./utils/budget-statistics";
 
 type BudgetProp = {
     budgets: Budget[],
+    transactions: Transaction[],
+    categories: Category[],
     isLoading?: boolean
 }
-const BudgetScreen = ({ budgets, isLoading }: BudgetProp) => {
+const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetProp) => {
     const { theme } = useTheme();
+
+
     return (
         <ScrollView
             style={{ backgroundColor: theme.background }}
@@ -23,14 +30,30 @@ const BudgetScreen = ({ budgets, isLoading }: BudgetProp) => {
                 Budgets
             </Text>
             <View className="gap-4">
-                {budgets.map(item => (
-                    <BudgetRow
-                        amount={item.amount}
-                        name={item.name}
-                        iconName={item.iconName}
-                        frequency={item.frequency} />
-                ))}
+                {budgets.map((item) => {
+
+                    const spentAmount = getBudgetSpentAmount(
+                        item,
+                        transactions,
+                        categories,
+                    );
+
+                    const daysRemaining = getBudgetDaysRemaining(item);
+                    return (
+                        <BudgetRow
+                            key={item.id}
+                            amount={item.amount}
+                            spentAmount={spentAmount}
+                            daysRemaining={daysRemaining}
+                            name={item.name}
+                            frequency={item.frequency}
+                            iconName={item.icon}
+                            color={item.colorHex}
+                        />
+                    );
+                })}
             </View>
+
 
 
 

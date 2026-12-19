@@ -28,7 +28,7 @@ export type Budget = {
     customCategoryBudgetsJson: string | null;
 
     colorHex: string;
-    iconName: string;
+    icon: string;
 
     isGlobal: boolean;
     isPinned: boolean;

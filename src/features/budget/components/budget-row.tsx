@@ -1,21 +1,57 @@
-import { Divider } from '@/components/ui/divider';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { useTheme } from '@/theme/theme-provider';
+import { hexToAlpha } from '@/utils/color';
 import { formatCurrency } from '@/utils/format-currency';
 import { Text, View } from 'react-native';
 
+type BudgetFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
 type BudgetRowProp = {
-    amount: number,
-    name: string,
-    frequency: string,
-    iconName: string
-}
+    amount: number;
+    spentAmount: number;
+    name: string;
+    frequency: BudgetFrequency;
+    iconName: string;
+    color: string;
+    daysRemaining: number;
+};
 
 export const BudgetRow = ({
-    amount = 0, name, frequency, iconName
+    amount,
+    spentAmount,
+    name,
+    frequency,
+    iconName,
+    color,
+    daysRemaining,
 }: BudgetRowProp) => {
     const { theme } = useTheme();
+
+    // Remaining budget
+    const remaining = amount - spentAmount;
+
+    // Spending percentage
+    const percentage = amount > 0
+        ? (spentAmount / amount) * 100
+        : 0;
+
+    // Daily spending allowance
+    const perDay = daysRemaining > 0
+        ? Math.max(remaining, 0) / daysRemaining
+        : 0;
+
+    const frequencyLabel: Record<BudgetFrequency, string> = {
+        DAILY: 'Daily',
+        WEEKLY: 'Weekly',
+        MONTHLY: 'Monthly',
+        YEARLY: 'Yearly',
+    };
+
+    const progressColor = percentage >= 100
+        ? theme.danger
+        : color;
+
     return (
         <View
             className="rounded-2xl p-4 gap-4"
@@ -26,14 +62,14 @@ export const BudgetRow = ({
                 {/* Budget icon */}
                 <View
                     className="w-12 h-12 rounded-full items-center justify-center"
-                    style={{ backgroundColor: theme.dangerSoft }}
+                    style={{ backgroundColor: hexToAlpha(color) }}
                 >
                     <AppIcon
                         name={iconName && isValidIcon(iconName) ? iconName
                             : 'bank'}
 
                         size={24}
-                        color={theme.danger}
+                        color={color}
                     />
                 </View>
 
@@ -65,21 +101,24 @@ export const BudgetRow = ({
 
             {/* Progress */}
             <View className="gap-2">
-                <ProgressBar progress={65} />
+                <ProgressBar
+                    progress={percentage}
+                    color={progressColor}
+                />
 
                 <View className="flex-row justify-between">
                     <Text
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        65% spent
+                        {percentage.toFixed(2)}% spent
                     </Text>
 
                     <Text
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        14 days remaining
+                        {daysRemaining} days remaining
                     </Text>
                 </View>
             </View>
@@ -87,9 +126,9 @@ export const BudgetRow = ({
             {/* Statistics */}
             <View className="flex-row items-center">
                 {/* Spent */}
+                {/* Spent */}
                 <View className="flex-1 min-w-0 items-center gap-1">
                     <Text
-                        numberOfLines={1}
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
@@ -103,20 +142,13 @@ export const BudgetRow = ({
                         style={{ color: theme.danger }}
                         className="text-xs font-bold"
                     >
-                        {formatCurrency(0)}
+                        {formatCurrency(spentAmount)}
                     </Text>
                 </View>
-
-                <Divider
-                    orientation="vertical"
-                    length={32}
-                    color={theme.borderFocus}
-                />
 
                 {/* Remaining */}
                 <View className="flex-1 min-w-0 items-center gap-1">
                     <Text
-                        numberOfLines={1}
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
@@ -127,23 +159,18 @@ export const BudgetRow = ({
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.75}
-                        style={{ color: theme.success }}
+                        style={{
+                            color: remaining < 0 ? theme.danger : theme.success,
+                        }}
                         className="text-xs font-bold"
                     >
-                        {formatCurrency(896000)}
+                        {formatCurrency(remaining)}
                     </Text>
                 </View>
-
-                <Divider
-                    orientation="vertical"
-                    length={32}
-                    color={theme.borderFocus}
-                />
 
                 {/* Per day */}
                 <View className="flex-1 min-w-0 items-center gap-1">
                     <Text
-                        numberOfLines={1}
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
@@ -157,20 +184,13 @@ export const BudgetRow = ({
                         style={{ color: theme.primary }}
                         className="text-xs font-bold"
                     >
-                        {formatCurrency(62932)}
+                        {formatCurrency(perDay)}
                     </Text>
                 </View>
-
-                <Divider
-                    orientation="vertical"
-                    length={32}
-                    color={theme.borderFocus}
-                />
 
                 {/* Budget */}
                 <View className="flex-1 min-w-0 items-center gap-1">
                     <Text
-                        numberOfLines={1}
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
@@ -184,7 +204,7 @@ export const BudgetRow = ({
                         style={{ color: theme.text }}
                         className="text-xs font-bold"
                     >
-                        {formatCurrency(895000)}
+                        {formatCurrency(amount)}
                     </Text>
                 </View>
             </View>

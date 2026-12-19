@@ -129,12 +129,11 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
 
             <MonthNavigator month={currentMonth} onChange={setCurrentMonth} />
             {/* Account chips */}
-            {/* Account chips */}
             <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 className="mt-6"
-                contentContainerClassName="px-4 gap-3"
+                contentContainerClassName="gap-3"
             >
                 <Chip
                     label="All"
