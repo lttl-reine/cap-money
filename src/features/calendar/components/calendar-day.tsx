@@ -100,6 +100,8 @@ export const CalendarDay = memo(function CalendarDay({
         );
     };
 
+    const hasTransactions = mode === 'transactions' && transactions.length > 0;
+
     return (
         <Pressable
             disabled={!isCurrentMonth}
@@ -111,14 +113,15 @@ export const CalendarDay = memo(function CalendarDay({
         >
             <View
                 style={{
-                    backgroundColor: isSelected
-                        ? theme.primarySoft
-                        : theme.muted,
-                    borderColor: isSelected
-                        ? theme.primary
-                        : 'transparent',
+                    backgroundColor: hasTransactions
+                        ? 'transparent'
+                        : isSelected
+                            ? theme.primarySoft
+                            : theme.muted,
+                    borderColor: isSelected ? theme.primary : 'transparent',
                 }}
-                className="w-[75%] aspect-square items-center justify-center rounded-xl border p-1"
+                className={`aspect-square items-center justify-center rounded-xl border ${mode === 'transactions' ? 'w-[88%]' : 'w-[75%] p-1'
+                    }`}
             >
                 {mode === 'amount'
                     ? renderAmount()

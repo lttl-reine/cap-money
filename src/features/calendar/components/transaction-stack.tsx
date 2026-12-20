@@ -46,7 +46,7 @@ export function TransactionStack({
                             right: isSingle ? 3.5 : isFirst ? 7 : 0,
                             bottom: isSingle ? 3.5 : isFirst ? 7 : 0,
                             zIndex: isFirst ? 1 : 2,
-                            backgroundColor: hexToAlpha(category.colorHex, '70'),
+                            backgroundColor: hexToAlpha(category.colorHex, isFirst ? '90' : '70'),
                         }}
                     >
                         {transaction.photoPath ? (
