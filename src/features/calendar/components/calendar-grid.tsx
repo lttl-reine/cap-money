@@ -100,7 +100,13 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
     }, [transactions, transactionFilter]);
 
     const dailyTransactions = useMemo(
-        () => getDailyTransactions(filteredTransactions),
+        () =>
+            getDailyTransactions(
+                [...filteredTransactions].sort(
+                    (a, b) =>
+                        (b.date ?? 0) - (a.date ?? 0) || (b.createdAt ?? 0) - (a.createdAt ?? 0)
+                ),
+            ),
         [filteredTransactions],
     );
 
