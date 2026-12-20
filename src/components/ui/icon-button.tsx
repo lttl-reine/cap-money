@@ -9,7 +9,7 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'succe
 
 const SIZE = {
     xs: { box: 'w-6 h-6', icon: 12 },
-    sm: { box: 'w-[38px] h-[38px]', icon: 17 },
+    sm: { box: 'w-[24px] h-[24px]', icon: 12 },
     md: { box: 'w-[46px] h-[46px]', icon: 20 },
     lg: { box: 'w-[54px] h-[54px]', icon: 24 },
 } as const;

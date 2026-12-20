@@ -75,6 +75,7 @@ import {
     Shirt,
     ShoppingBag,
     ShoppingCart,
+    SlidersHorizontal,
     Smartphone,
     Sofa,
     Sparkles,
@@ -212,7 +213,8 @@ export const Icons = {
     leaf: Leaf,
     wrench: Wrench,
     handHeart: HandHeart,
-    phone: Smartphone
+    phone: Smartphone,
+    slidersHorizontal: SlidersHorizontal
 } as const;
 
 export type IconName = keyof typeof Icons;
