@@ -2,6 +2,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { IconButton } from '@/components/ui/icon-button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { getCategories } from '@/features/category/services/category-service';
 import { Category } from '@/features/category/types/category.type';
@@ -132,12 +133,22 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
                     />
                 </View>
             </View>
-            <SummaryRow
-                expense={summary.expense}
-                income={summary.income}
-                selected={transactionFilter}
-                onSelect={setTransactionFilter}
-            />
+
+            <View className="flex-row items-center gap-2 mt-4">
+                <View className="flex-1">
+                    <SummaryRow
+                        expense={summary.expense}
+                        income={summary.income}
+                        selected={transactionFilter}
+                        onSelect={setTransactionFilter}
+                    />
+                </View>
+
+                {/* setting button */}
+                <View style={{ marginLeft: 'auto' }}>
+                    <IconButton name="slidersHorizontal" size="sm" />
+                </View>
+            </View>
 
             <View style={{ backgroundColor: theme.surface }} className="mt-4 rounded-xl p-4">
                 {/* Weekday header */}

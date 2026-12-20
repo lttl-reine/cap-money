@@ -5,9 +5,6 @@ import { Pressable, Text, View } from 'react-native';
 
 export type TransactionFilter = 'all' | 'income' | 'expense';
 
-const CARD_WIDTH = 160;
-const CARD_HEIGHT = 52;
-
 type SummaryRowProps = {
     expense?: number;
     income?: number;
@@ -36,8 +33,8 @@ export const SummaryRow = ({
             <Pressable
                 onPress={() => handlePress('expense')}
                 style={{
-                    width: CARD_WIDTH,
-                    height: CARD_HEIGHT,
+                    flex: 1,
+                    minWidth: 0,
                     backgroundColor: theme.surface,
                     borderColor: isExpenseActive ? theme.danger : theme.surfaceStrong,
                     borderWidth: isExpenseActive ? 2 : 1,
@@ -66,8 +63,8 @@ export const SummaryRow = ({
             <Pressable
                 onPress={() => handlePress('income')}
                 style={{
-                    width: CARD_WIDTH,
-                    height: CARD_HEIGHT,
+                    flex: 1,
+                    minWidth: 0,
                     backgroundColor: theme.surface,
                     borderColor: isIncomeActive ? theme.success : theme.surfaceStrong,
                     borderWidth: isIncomeActive ? 2 : 1,
@@ -91,11 +88,6 @@ export const SummaryRow = ({
                     </Text>
                 </View>
             </Pressable>
-
-            {/* setting button */}
-            <View style={{ marginLeft: 'auto' }}>
-                <IconButton name="slidersHorizontal" size="sm" />
-            </View>
         </View>
     );
 };
