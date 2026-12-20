@@ -1,4 +1,5 @@
-import { Transaction } from '@/types/transaction';
+import { Transaction } from "../types/transaction.type";
+
 
 export const getTodayExpense = (
     transactions: Transaction[],
