@@ -8,6 +8,8 @@ import { useMemo, useState } from 'react';
 import { Account } from '../account/types/account.type';
 import { getAccountAmountByName, getTotalBalance } from '../account/utils/account.utils';
 import { Transaction } from '../transaction/types/transaction.type';
+import { getTodayExpense } from '../transaction/utils/transaction-statistic';
+import { getTransactionStreak } from '../transaction/utils/transaction-streak';
 import { BalanceCard } from './components/balance-card';
 import { CalendarGrid } from './components/calendar-grid';
 import CalendarHeader from './components/calendar-header';
@@ -21,6 +23,8 @@ type CalendarProp = {
 const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => {
     const { theme } = useTheme();
 
+    const streak = getTransactionStreak(transactions);
+    const todayExpense = getTodayExpense(transactions);
     const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
     const filteredTransactions = useMemo(() => {
@@ -45,7 +49,7 @@ const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => 
                 contentContainerClassName="pb-8"
             >
                 <CalendarHeader />
-                <StatusBadges todayExpense={140000} streak={2} />
+                <StatusBadges todayExpense={todayExpense} streak={streak} />
                 <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
 
                 {/* Account chips */}

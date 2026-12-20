@@ -118,9 +118,10 @@ export const CalendarDay = memo(function CalendarDay({
                         : isSelected
                             ? theme.primarySoft
                             : theme.muted,
-                    borderColor: isSelected ? theme.primary : 'transparent',
+                    borderColor: 'transparent',
+                    width: 36, height: 36
                 }}
-                className={`aspect-square items-center justify-center rounded-xl border ${mode === 'transactions' ? 'w-[88%]' : 'w-[75%] p-1'
+                className={` items-center justify-center rounded-xl border ${mode === 'transactions' ? 'w-[88%]' : 'w-[75%] p-1'
                     }`}
             >
                 {mode === 'amount'
