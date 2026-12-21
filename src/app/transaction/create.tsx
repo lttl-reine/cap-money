@@ -4,6 +4,8 @@ import { Account } from '@/features/account/types/account.type';
 import { getCategories } from '@/features/category/services/category-service';
 import { Category } from '@/features/category/types/category.type';
 import CreateTransactionScreen from '@/features/transaction/create-transaction-screen';
+import { createTransaction } from '@/features/transaction/services/transaction-service';
+import { TransactionType } from '@/features/transaction/types/transaction.type';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -33,25 +35,50 @@ export default function TransactionCreatePage() {
         loadData();
     }, []);
 
+    const handleCreateTransaction = async (data: {
+        type: TransactionType;
+        amount: number;
+        accountId: string;
+        categoryId: string;
+        date: Date;
+        details: string;
+    }) => {
+        try {
+            const selectedCategory = categories.find(
+                category => category.id === data.categoryId,
+            );
+
+            if (!selectedCategory) {
+                throw new Error('Category not found');
+            }
+
+            await createTransaction(BACKUP_ID, {
+                accountId: data.accountId,
+                amount: data.amount,
+                category: selectedCategory.name,
+                customCategoryId: data.categoryId,
+                date: data.date.getTime(),
+                type: data.type,
+                note: data.details,
+                photoPath: null,
+                latitude: null,
+                longitude: null,
+                recurringTransactionId: null,
+            });
+
+            router.back();
+
+        } catch (error) {
+            console.error('Failed to create transaction:', error);
+        }
+    };
+
     return (
         <CreateTransactionScreen
-            accountName={selectedAccount?.name ?? 'Select account'}
-            categoryName={selectedCategory?.name ?? 'Select category'}
-            amountText="150.000 ₫"
-            onPressAccount={() => {
-                // Mở Account Selector
-            }}
-            onPressCategory={() => {
-                // Mở Category Selector
-            }}
+            accounts={accounts}
+            categories={categories}
+            onConfirm={handleCreateTransaction}
             onCancel={() => router.back()}
-            onConfirm={(data) => {
-                console.log({
-                    ...data,
-                    accountId: selectedAccount?.id,
-                    categoryId: selectedCategory?.id,
-                });
-            }}
         />
     );
 }

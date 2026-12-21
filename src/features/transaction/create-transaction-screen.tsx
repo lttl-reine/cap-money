@@ -1,88 +1,142 @@
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-    Image,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View,
+    View
 } from 'react-native';
 
-import DateTimePicker, {
-    DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
 
-import {
-    ArrowDownLeft,
-    ArrowUpRight,
-    CalendarDays,
-    Check,
-    ChevronDown,
-    Pencil,
-    Utensils,
-    Wallet,
-    X,
-} from 'lucide-react-native';
-
+import { isValidIcon } from '@/components/ui/icons';
+import { DropdownItem } from '@/components/ui/select-dropdown';
 import { useTheme } from '@/theme/theme-provider';
+import { normalizeColor } from '@/utils/color';
+import { Account } from '../account/types/account.type';
+import { Category } from '../category/types/category.type';
+import { TransactionHeroCard } from './components/category-hero-card';
+import { TransactionDatePicker } from './components/transaction-date-picker';
+import { TransactionFormActions } from './components/transaction-form-actions';
+import { TransactionSelectors } from './components/transaction-selectors';
+import { TransactionTypeSelector } from './components/transaction-type-selector';
 
 type TransactionType = 'EXPENSE' | 'INCOME';
 
 type CreateTransactionScreenProps = {
-    accountName: string;
-    categoryName: string;
-    amountText: string;
+    accounts: Account[];
+    categories: Category[];
     imageUri?: string | null;
 
-    onPressAccount: () => void;
-    onPressCategory: () => void;
-
-    onCancel: () => void;
     onConfirm: (data: {
         type: TransactionType;
+        amount: number;
+        accountId: string;
+        categoryId: string;
         date: Date;
         details: string;
     }) => void;
+
+    onCancel: () => void;
 };
 
 export default function CreateTransactionScreen({
-    accountName,
-    categoryName,
-    amountText,
+    accounts,
+    categories,
     imageUri,
-    onPressAccount,
-    onPressCategory,
     onCancel,
     onConfirm,
 }: CreateTransactionScreenProps) {
     const { theme } = useTheme();
 
+    // Transaction state
     const [type, setType] = useState<TransactionType>('EXPENSE');
+    const [amount, setAmount] = useState('');
     const [date, setDate] = useState(new Date());
     const [details, setDetails] = useState('');
-    const [showDatePicker, setShowDatePicker] = useState(false);
 
-    const formattedDate = date.toLocaleDateString('vi-VN', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
+    // Selected items
+    const [selectedAccountId, setSelectedAccountId] = useState('');
+    const [selectedCategoryId, setSelectedCategoryId] = useState('');
 
-    const handleDateChange = (
-        event: DateTimePickerEvent,
-        selectedDate?: Date,
-    ) => {
-        setShowDatePicker(false);
+    // Account dropdown items
+    const accountItems: DropdownItem[] = useMemo(
+        () =>
+            accounts.map(account => ({
+                id: account.id,
+                label: account.name,
+                icon: isValidIcon(account.icon) ? account.icon : 'wallet',
+                color: normalizeColor(account.colorHex),
+            })),
+        [accounts],
+    );
 
-        if (event.type === 'set' && selectedDate) {
-            setDate(selectedDate);
+    // Filter categories by transaction type
+    const filteredCategories = useMemo(
+        () => categories.filter(category => category.type === type),
+        [categories, type],
+    );
+
+    const categoryItems: DropdownItem[] = useMemo(
+        () =>
+            filteredCategories.map(category => ({
+                id: category.id,
+                label: category.name,
+                icon: isValidIcon(category.icon) ? category.icon : 'wallet',
+                color: normalizeColor(category.colorHex),
+            })),
+        [filteredCategories],
+    );
+
+    // Get selected category
+    const selectedCategory = categories.find(
+        category => category.id === selectedCategoryId,
+    );
+
+    // Keep selected category valid when type changes
+    useEffect(() => {
+        if (filteredCategories.length === 0) {
+            setSelectedCategoryId('');
+            return;
         }
-    };
+
+        const exists = filteredCategories.some(
+            category => category.id === selectedCategoryId,
+        );
+
+        if (!exists) {
+            setSelectedCategoryId(filteredCategories[0].id);
+        }
+    }, [filteredCategories, selectedCategoryId]);
+
+    // Keep selected account valid
+    useEffect(() => {
+        if (accounts.length === 0) {
+            setSelectedAccountId('');
+            return;
+        }
+
+        const exists = accounts.some(
+            account => account.id === selectedAccountId,
+        );
+
+        if (!exists) {
+            setSelectedAccountId(accounts[0].id);
+        }
+    }, [accounts, selectedAccountId]);
 
     const handleConfirm = () => {
+        const numericAmount = Number(amount);
+
+        if (!numericAmount || numericAmount <= 0) {
+            return;
+        }
+
+        if (!selectedAccountId || !selectedCategoryId) {
+            return;
+        }
+
         onConfirm({
             type,
+            amount: Number(amount),
+            accountId: selectedAccountId,
+            categoryId: selectedCategoryId,
             date,
             details,
         });
@@ -90,274 +144,49 @@ export default function CreateTransactionScreen({
 
     return (
         <View
-            className="flex-1"
+            className="flex-1 p-4 pb-6 pt-12"
             style={{ backgroundColor: theme.background }}
         >
-            <ScrollView
-                className="flex-1"
-                contentContainerClassName="p-4 pb-6"
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-            >
-                {/* Header */}
-                <View className="mb-5 flex-row items-center justify-between">
-                    <Text
-                        className="text-xl font-bold"
-                        style={{ color: theme.text }}
-                    >
-                        Create Transaction
-                    </Text>
-                </View>
+            {/* Hero Card */}
+            <TransactionHeroCard
+                type={type}
+                amount={amount}
+                details={details}
+                imageUri={imageUri}
+                selectedCategory={selectedCategory}
+                onChangeAmount={setAmount}
+                onChangeDetails={setDetails}
+            />
 
-                {/* Category Hero Card */}
-                <View
-                    className="mb-5 h-64 overflow-hidden rounded-2xl"
-                    style={{ backgroundColor: theme.surfaceStrong }}
-                >
-                    {imageUri ? (
-                        <Image
-                            source={{ uri: imageUri }}
-                            className="absolute h-full w-full"
-                            resizeMode="cover"
-                        />
-                    ) : (
-                        <View className="flex-1 items-center justify-center pb-12">
-                            <View
-                                className="mb-3 h-20 w-20 items-center justify-center rounded-full"
-                                style={{ backgroundColor: theme.primarySoft }}
-                            >
-                                <Utensils
-                                    size={34}
-                                    color={theme.primary}
-                                />
-                            </View>
+            {/* Account & Category */}
+            <TransactionSelectors
+                categoryItems={categoryItems}
+                accountItems={accountItems}
+                selectedCategoryId={selectedCategoryId}
+                selectedAccountId={selectedAccountId}
+                onCategoryChange={setSelectedCategoryId}
+                onAccountChange={setSelectedAccountId}
+            />
 
-                            <Text
-                                className="text-base font-semibold"
-                                style={{ color: theme.text }}
-                            >
-                                {categoryName}
-                            </Text>
+            {/* Expense / Income */}
+            <TransactionTypeSelector
+                type={type}
+                onChange={setType}
+            />
 
-                            <Text
-                                className="mt-1 text-2xl font-bold"
-                                style={{ color: theme.text }}
-                            >
-                                {amountText}
-                            </Text>
-                        </View>
-                    )}
+            {/* Date */}
+            <TransactionDatePicker
+                date={date}
+                onChange={setDate}
+            />
 
-                    {/* Details input */}
-                    <View
-                        className="absolute bottom-0 left-0 right-0 flex-row items-center rounded-b-2xl px-4 py-3"
-                        style={{
-                            backgroundColor: theme.surface,
-                        }}
-                    >
-                        <Pencil
-                            size={18}
-                            color={theme.textMuted}
-                        />
-
-                        <TextInput
-                            className="ml-3 flex-1 p-0 text-sm"
-                            style={{ color: theme.text }}
-                            placeholder="Add details..."
-                            placeholderTextColor={theme.textMuted}
-                            value={details}
-                            onChangeText={setDetails}
-                        />
-                    </View>
-                </View>
-
-                {/* Account and Category Dropdowns */}
-                <View className="mb-4 flex-row gap-3">
-                    {/* Account */}
-                    <Pressable
-                        onPress={onPressAccount}
-                        className="h-14 flex-1 flex-row items-center justify-between rounded-xl border px-3"
-                        style={{
-                            backgroundColor: theme.surface,
-                            borderColor: theme.border,
-                        }}
-                    >
-                        <View className="flex-1 flex-row items-center">
-                            <Wallet
-                                size={18}
-                                color={theme.primary}
-                            />
-
-                            <Text
-                                numberOfLines={1}
-                                className="ml-2 flex-1 text-sm font-medium"
-                                style={{ color: theme.text }}
-                            >
-                                {accountName}
-                            </Text>
-                        </View>
-
-                        <ChevronDown
-                            size={18}
-                            color={theme.textMuted}
-                        />
-                    </Pressable>
-
-                    {/* Category */}
-                    <Pressable
-                        onPress={onPressCategory}
-                        className="h-14 flex-1 flex-row items-center justify-between rounded-xl border px-3"
-                        style={{
-                            backgroundColor: theme.surface,
-                            borderColor: theme.border,
-                        }}
-                    >
-                        <View className="flex-1 flex-row items-center">
-                            <Utensils
-                                size={18}
-                                color={theme.primary}
-                            />
-
-                            <Text
-                                numberOfLines={1}
-                                className="ml-2 flex-1 text-sm font-medium"
-                                style={{ color: theme.text }}
-                            >
-                                {categoryName}
-                            </Text>
-                        </View>
-
-                        <ChevronDown
-                            size={18}
-                            color={theme.textMuted}
-                        />
-                    </Pressable>
-                </View>
-
-                {/* Expense / Income Selector */}
-                <View className="mb-4 flex-row items-center gap-3">
-                    {/* Expense */}
-                    <Pressable
-                        onPress={() => setType('EXPENSE')}
-                        className="h-12 w-12 items-center justify-center rounded-full"
-                        style={{
-                            backgroundColor:
-                                type === 'EXPENSE'
-                                    ? theme.dangerSoft
-                                    : theme.surface,
-                            borderWidth: type === 'EXPENSE' ? 1.5 : 0,
-                            borderColor: theme.danger,
-                        }}
-                    >
-                        <ArrowUpRight
-                            size={23}
-                            color={
-                                type === 'EXPENSE'
-                                    ? theme.danger
-                                    : theme.textMuted
-                            }
-                        />
-                    </Pressable>
-
-                    {/* Income */}
-                    <Pressable
-                        onPress={() => setType('INCOME')}
-                        className="h-12 w-12 items-center justify-center rounded-full"
-                        style={{
-                            backgroundColor:
-                                type === 'INCOME'
-                                    ? theme.successSoft
-                                    : theme.surface,
-                            borderWidth: type === 'INCOME' ? 1.5 : 0,
-                            borderColor: theme.success,
-                        }}
-                    >
-                        <ArrowDownLeft
-                            size={23}
-                            color={
-                                type === 'INCOME'
-                                    ? theme.success
-                                    : theme.textMuted
-                            }
-                        />
-                    </Pressable>
-                </View>
-
-                {/* Date Picker Button */}
-                <Pressable
-                    onPress={() => setShowDatePicker(true)}
-                    className="h-14 flex-row items-center justify-between rounded-xl border px-4"
-                    style={{
-                        backgroundColor: theme.surface,
-                        borderColor: theme.border,
-                    }}
-                >
-                    <View className="flex-row items-center">
-                        <CalendarDays
-                            size={20}
-                            color={theme.primary}
-                        />
-
-                        <Text
-                            className="ml-3 text-sm font-medium"
-                            style={{ color: theme.text }}
-                        >
-                            {formattedDate}
-                        </Text>
-                    </View>
-
-                    <ChevronDown
-                        size={18}
-                        color={theme.textMuted}
-                    />
-                </Pressable>
-
-                {showDatePicker && (
-                    <DateTimePicker
-                        value={date}
-                        mode="date"
-                        display="default"
-                        onChange={handleDateChange}
-                    />
-                )}
-            </ScrollView>
+            <View className="flex-1" />
 
             {/* Bottom Actions */}
-            <View
-                className="flex-row justify-end gap-3 border-t px-4 py-4"
-                style={{
-                    backgroundColor: theme.background,
-                    borderColor: theme.border,
-                }}
-            >
-                {/* Cancel */}
-                <Pressable
-                    onPress={onCancel}
-                    className="h-12 w-12 items-center justify-center rounded-full"
-                    style={{
-                        backgroundColor: theme.dangerSoft,
-                    }}
-                >
-                    <X
-                        size={22}
-                        color={theme.danger}
-                    />
-                </Pressable>
-
-                {/* Confirm */}
-                <Pressable
-                    onPress={handleConfirm}
-                    className="h-12 w-12 items-center justify-center rounded-full"
-                    style={{
-                        backgroundColor: theme.successSoft,
-                    }}
-                >
-                    <Check
-                        size={22}
-                        color={theme.success}
-                    />
-                </Pressable>
-            </View>
+            <TransactionFormActions
+                onCancel={onCancel}
+                onConfirm={handleConfirm}
+            />
         </View>
     );
 }

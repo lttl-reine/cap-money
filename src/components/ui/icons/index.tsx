@@ -20,6 +20,7 @@ import {
     ChartNoAxesColumn,
     ChartPie,
     Check,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     CircleDollarSign,
@@ -58,6 +59,7 @@ import {
     Lock,
     Mail,
     MapPin,
+    Minus,
     MoveDownLeft,
     MoveUpRight,
     Music,
@@ -122,12 +124,14 @@ export const Icons = {
     gripVertical: GripVertical,
     chevLeft: ChevronLeft,
     chevRight: ChevronRight,
+    chevDown: ChevronDown,
     gallery: GalleryHorizontalEnd,
     upRight: MoveUpRight,
     downLeft: MoveDownLeft,
     fileSpreadsheet: FileSpreadsheet,
     arrowLeftRight: ArrowLeftRight,
     pin: Pin,
+    minus: Minus,
 
 
     // Navigation

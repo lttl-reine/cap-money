@@ -1,75 +1,160 @@
-import { AppIcon } from '@/components/ui/icons';
-import { Input } from '@/components/ui/input';
+import { AppIcon, isValidIcon } from '@/components/ui/icons';
+import { Category } from '@/features/category/types/category.type';
+import { useTheme } from '@/theme/theme-provider';
+import { normalizeColor } from '@/utils/color';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Text, View } from 'react-native';
-type CategoryHeroProps = {
-    imageUri?: string | null;
-    categoryName: string;
-    amountText: string;
+import { Image, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { TransactionAmountInput } from './transaction-amount-input';
+
+type TransactionHeroCardProps = {
+    type: 'EXPENSE' | 'INCOME';
+    amount: string;
     details: string;
+    imageUri?: string | null;
+    selectedCategory?: Category;
+    onChangeAmount: (value: string) => void;
     onChangeDetails: (value: string) => void;
-    theme: { secondary: string };
 };
 
-export function CategoryHeroCard({
-    imageUri,
-    categoryName,
-    amountText,
+export const TransactionHeroCard = ({
+    type,
+    amount,
     details,
+    imageUri,
+    selectedCategory,
+    onChangeAmount,
     onChangeDetails,
-    theme,
-}: CategoryHeroProps) {
+}: TransactionHeroCardProps) => {
+    const { theme } = useTheme();
+
+    const categoryColor = selectedCategory?.colorHex
+        ? normalizeColor(selectedCategory.colorHex)
+        : theme.primary;
+
+    const { height } = useWindowDimensions();
+
+    const cardSize = height * 0.45;
+
     return (
-        <View className="relative w-full h-[35%] rounded-xl overflow-hidden bg-blue-400">
-            {/* Lớp nền: có ảnh thì hiện ảnh, không có thì hiện cụm icon + tên + số tiền */}
-            {imageUri ? (
+        <View
+            className="self-center rounded-[32px] overflow-hidden m-4"
+            style={{
+                width: cardSize,
+                // Có ảnh thì giữ card vuông, không có ảnh thì chiều cao co theo nội dung
+                aspectRatio: imageUri ? 1 : undefined,
+                backgroundColor: selectedCategory?.colorHex
+                    ? categoryColor
+                    : theme.primarySoft,
+            }}
+        >
+            {/* Ảnh nền (nếu có) */}
+            {imageUri && (
                 <Image
                     source={{ uri: imageUri }}
-                    className="w-full h-full"
+                    className="absolute h-full w-full"
                     resizeMode="cover"
                 />
-            ) : (
-                <View className="flex-1 items-center justify-center pb-14">
-                    <View className="w-20 h-20 rounded-full bg-blue-200 items-center justify-center">
-                        <AppIcon name="food" size={32} />
-                    </View>
-
-                    <View className="w-full items-center mt-2">
-                        <Text
-                            style={{ color: theme.secondary }}
-                            className="text-base font-bold"
-                        >
-                            {categoryName}
-                        </Text>
-                        <Text
-                            style={{ color: theme.secondary }}
-                            className="text-2xl font-bold"
-                        >
-                            {amountText}
-                        </Text>
-                    </View>
-                </View>
             )}
 
-            {/* Gradient đen nhẹ ở phần đáy để tăng độ tương phản cho Input / ảnh */}
+            {/* Gradient phía trên: trắng nhạt dần từ trên xuống */}
             <LinearGradient
-                colors={['transparent', 'rgba(0,0,0,0.25)', 'rgba(0,0,0,0.72)']}
-                locations={[0, 0.55, 1]}
                 pointerEvents="none"
-                className="absolute inset-0"
+                colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0)']}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: '45%',
+                }}
             />
 
-            {/* Input ghim ở đáy ô category */}
-            <View className="absolute left-0 right-0 bottom-0 p-3">
-                <Input
-                    leftIcon="pencil"
-                    label="Details"
-                    size="sm"
-                    placeholder="Add details"
-                    value={details}
-                    onChangeText={onChangeDetails}
-                />
+            {/* Gradient phía dưới: đen nhạt dần từ dưới lên */}
+            <LinearGradient
+                pointerEvents="none"
+                colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.45)']}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: '55%',
+                }}
+            />
+
+            {/* Phần trên: icon + tên category, chiếm hết chỗ còn lại */}
+            <View
+                className="items-center justify-center pt-8 pb-4"
+                style={imageUri ? { flex: 1 } : undefined}
+            >
+                {!imageUri && (
+                    <>
+                        <View
+                            className="mb-2 h-20 w-20 items-center justify-center rounded-full"
+                            style={{
+                                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                            }}
+                        >
+                            <AppIcon
+                                name={
+                                    selectedCategory &&
+                                        isValidIcon(selectedCategory.icon)
+                                        ? selectedCategory.icon
+                                        : 'wallet'
+                                }
+                                size={34}
+                                color={theme.text}
+                            />
+                        </View>
+
+                        <Text
+                            className="text-lg font-semibold"
+                            style={{ color: theme.text }}
+                        >
+                            {selectedCategory?.name ?? 'Select category'}
+                        </Text>
+                    </>
+                )}
+            </View>
+
+            {/* Phần dưới: số tiền nằm ngay trên ô nhập chi tiết */}
+            <View className="px-4 pb-4 gap-3">
+                {!imageUri && (
+                    <TransactionAmountInput
+                        type={type}
+                        value={amount}
+                        onChangeText={onChangeAmount}
+                    />
+                )}
+
+                {/* Details */}
+                <View
+                    className="flex-row items-center rounded-2xl px-4 py-3"
+                    style={{
+                        backgroundColor: theme.surface,
+                        opacity: 0.7,
+                    }}
+                >
+                    <AppIcon
+                        name="pencil"
+                        size={18}
+                        color={theme.textMuted}
+                    />
+
+                    <TextInput
+                        className="ml-3 flex-1 p-0 text-sm py-2"
+                        style={{ color: theme.text }}
+                        placeholder="Add details..."
+                        placeholderTextColor={theme.textMuted}
+                        value={details}
+                        onChangeText={onChangeDetails}
+                    />
+                </View>
             </View>
         </View>
     );
-}
+};
