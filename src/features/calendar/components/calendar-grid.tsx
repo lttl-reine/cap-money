@@ -4,10 +4,12 @@ import { Text, View } from 'react-native';
 
 import { IconButton } from '@/components/ui/icon-button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { BACKUP_ID } from '@/config/backup';
 import { getCategories } from '@/features/category/services/category-service';
 import { Category } from '@/features/category/types/category.type';
 import { Transaction } from '@/features/transaction/types/transaction.type';
 import { getDailySummary, getDailyTransactions } from '@/features/transaction/utils/transaction.utils';
+import { router } from 'expo-router';
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
 import { MonthNavigator } from './month-navigator';
@@ -56,13 +58,12 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [categories, setCategories] = useState<Category[]>([]);
-    const backupId = 'dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86';
     const fetchCategories = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
 
-            const result = await getCategories(backupId);
+            const result = await getCategories(BACKUP_ID);
             setCategories(result);
         } catch (err) {
             console.error('Failed to fetch categories:', err);
@@ -70,7 +71,7 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         } finally {
             setLoading(false);
         }
-    }, [backupId]);
+    }, [BACKUP_ID]);
 
     useEffect(() => {
         fetchCategories();
@@ -110,6 +111,16 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
             ),
         [filteredTransactions],
     );
+
+    const handleDayPress = (date: Date) => {
+        const dateKey = [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, '0'),
+            String(date.getDate()).padStart(2, '0'),
+        ].join('-');
+
+        router.push(`/transaction/${dateKey}`);
+    };
 
     return (
         <View className="px-4 py-2">
@@ -189,7 +200,7 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
                                     mode="transactions"
                                     transactions={dailyTransactions[dateKey] ?? []}
                                     categories={categories}
-                                    onPress={setSelectedDate}
+                                    onPress={handleDayPress}
                                 />
                             );
                         })}

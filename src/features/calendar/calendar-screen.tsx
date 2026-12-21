@@ -37,7 +37,6 @@ const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => 
         );
     }, [transactions, selectedAccountId]);
 
-
     return (
         <View
             className="flex-1 relative"

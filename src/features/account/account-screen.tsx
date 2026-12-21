@@ -105,15 +105,6 @@ const AccountScreen = ({
             .filter(account => account.includeInTotal)
             .reduce((sum, account) => sum + account.initialBalance, 0);
 
-        const balanceChanges = allIncludedTransactions.reduce(
-            (sum, transaction) => {
-                if (transaction.type === 'INCOME') return sum + transaction.amount;
-                if (transaction.type === 'EXPENSE') return sum - transaction.amount;
-                return sum;
-            },
-            0,
-        );
-
         return {
             totalIncome,
             totalExpense,

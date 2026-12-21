@@ -1,3 +1,5 @@
+import { IconName } from "@/components/ui/icons";
+
 export type CategoryType = 'EXPENSE' | 'INCOME';
 
 export type Category = {
@@ -23,3 +25,8 @@ export type CreateCategoryData = Omit<
 export type UpdateCategoryData = Partial<
     Omit<Category, 'id' | 'createdAt' | 'isSystem'>
 >;
+
+export type CategoryStyle = {
+    icon: IconName;
+    color: string;
+};

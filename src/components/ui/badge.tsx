@@ -4,7 +4,7 @@ import { Text, View, type ViewProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import { AppIcon, IconName } from './icons';
 
-type Tone = 'neutral' | 'success' | 'info' | 'warning' | 'danger';
+type Tone = 'neutral' | 'success' | 'info' | 'warning' | 'danger' | 'faded';
 
 type BadgeProps = Omit<ViewProps, 'style' | 'children'> & {
     label: string;
@@ -21,7 +21,8 @@ function getToneStyles(theme: ThemeColors) {
         info: { backgroundColor: theme.infoSoft, color: theme.info },
         warning: { backgroundColor: theme.warningSoft, color: theme.warning },
         danger: { backgroundColor: theme.dangerSoft, color: theme.danger },
-    } satisfies Record<Tone, { backgroundColor: string; color: string }>;
+        faded: { backgroundColor: theme.muted, color: theme.text, opacity: '40' }
+    } satisfies Record<Tone, { backgroundColor: string; color: string; opacity?: string }>;
 }
 
 export function Badge({ label, tone = 'neutral', leftIcon, className, ...props }: BadgeProps) {

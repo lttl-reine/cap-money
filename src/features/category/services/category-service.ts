@@ -1,4 +1,7 @@
+import { isValidIcon } from '@/components/ui/icons';
+import { BACKUP_ID } from '@/config/backup';
 import { db } from '@/services/firebase/config';
+import { normalizeColor } from '@/utils/color';
 import {
     collection,
     deleteDoc,
@@ -10,6 +13,7 @@ import {
 } from 'firebase/firestore';
 import {
     Category,
+    CategoryStyle,
     CreateCategoryData,
     UpdateCategoryData,
 } from '../types/category.type';
@@ -98,4 +102,32 @@ export const deleteCategory = async (
     categoryId: string,
 ): Promise<void> => {
     await deleteDoc(getCategoryRef(backupId, categoryId));
+};
+
+export const getCategoryStyle = async (
+    categoryId: string,
+): Promise<CategoryStyle> => {
+    const categoryRef = doc(
+        db,
+        'cloud_backups',
+        BACKUP_ID,
+        'categories',
+        categoryId,
+    );
+
+    const snapshot = await getDoc(categoryRef);
+
+    if (!snapshot.exists()) {
+        return {
+            icon: 'wallet',
+            color: '#64748B',
+        };
+    }
+
+    const data = snapshot.data();
+
+    return {
+        icon: isValidIcon(data.icon) ? data.icon : 'wallet',
+        color: normalizeColor(data.colorHex ?? '#64748B'),
+    };
 };
