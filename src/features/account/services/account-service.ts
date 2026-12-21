@@ -1,6 +1,6 @@
 import { db } from "@/services/firebase/config"
 import { getBackupCollection } from "@/services/firebase/firestore-paths"
-import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc } from "firebase/firestore"
+import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
 import { Account, CreateAccountData, UpdateAccountData } from "../types/account.type"
 
 // Collection refrence
@@ -87,4 +87,25 @@ export const deleteAccount = async (
     );
 
     await deleteDoc(accountRef);
+};
+
+export const updateAccountOrder = async (
+    backupId: string,
+    accounts: Account[],
+) => {
+    const batch = writeBatch(db);
+
+    accounts.forEach((account, index) => {
+        const accountRef = doc(
+            db,
+            'cloud_backups',
+            backupId,
+            'accounts',
+            account.id,
+        );
+
+        batch.update(accountRef, { order: index });
+    });
+
+    await batch.commit();
 };

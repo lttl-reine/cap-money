@@ -2,19 +2,48 @@ import { AppIcon, IconName } from '@/components/ui/icons'
 import { useTheme } from '@/theme/theme-provider'
 import { hexToAlpha } from '@/utils/color'
 import { formatCurrency } from '@/utils/format-currency'
-import { Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 
 type AccountProp = {
-    name: string,
-    icon?: IconName,
-    amount?: number,
-    iconColor: string
-}
+    id: string;
+    name: string;
+    icon?: IconName;
+    amount?: number;
+    iconColor: string;
+    onDelete: (id: string) => void;
+    onDrag: () => void;
+    isActive?: boolean;
+};
 
-export const AccountRow = (
-    { name, icon, amount = 0, iconColor }: AccountProp
-) => {
+export const AccountRow = ({
+    id,
+    name,
+    icon,
+    amount = 0,
+    iconColor,
+    onDelete,
+    onDrag,
+    isActive = false,
+}: AccountProp) => {
     const { theme } = useTheme();
+
+    const handleDelete = () => {
+        Alert.alert(
+            'Xóa tài khoản',
+            `Bạn có chắc chắn muốn xóa tài khoản "${name}" không?`,
+            [
+                {
+                    text: 'Hủy',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Xóa',
+                    style: 'destructive',
+                    onPress: () => onDelete(id),
+                },
+            ],
+        );
+    };
 
     return (
         <View
@@ -22,14 +51,14 @@ export const AccountRow = (
             className="flex-row items-center mt-4 gap-2 p-2 rounded-2xl relative"
         >
             {/* Drag icon */}
-            <View
-                className=" justify-center py-2 rounded-2xl"
-                style={{
-                    backgroundColor: theme.border
-                }}
+            <Pressable
+                onLongPress={onDrag}
+                delayLongPress={200}
+                className="justify-center py-2 rounded-2xl"
+                style={{ backgroundColor: theme.border }}
             >
                 <AppIcon name="gripVertical" size={20} />
-            </View>
+            </Pressable>
 
             {/* Left content */}
             <View className="flex-1 flex-row items-center gap-2 min-w-0 ml-2">
@@ -57,9 +86,12 @@ export const AccountRow = (
             </View>
 
             {/* Edit */}
-            <View className="items-center justify-center mr-2">
+            <Pressable
+                onPress={handleDelete}
+                className="items-center justify-center mr-2 p-2"
+            >
                 <AppIcon name="pencil" />
-            </View>
+            </Pressable>
         </View>
     )
 }
