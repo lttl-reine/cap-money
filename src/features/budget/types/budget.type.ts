@@ -1,4 +1,4 @@
-export type BudgetFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export type BudgetFrequency = 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'CUSTOM' | 'MONTHLY' | 'YEARLY';
 
 export type BudgetNotificationThreshold =
     | 'NONE'
@@ -31,6 +31,7 @@ export type Budget = {
     icon: string;
 
     isGlobal: boolean;
+    rollover?: boolean;
     isPinned: boolean;
 
     startDate: number | null;

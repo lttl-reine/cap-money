@@ -12,12 +12,14 @@ type CalendarButtonProps = {
     value: Date;
     onChange: (date: Date) => void;
     disabled?: boolean;
+    label?: string;
 };
 
 export function CalendarButton({
     value,
     onChange,
     disabled = false,
+    label = 'Transaction date',
 }: CalendarButtonProps) {
     const { theme } = useTheme();
     const [showDatePicker, setShowDatePicker] = useState(false);
@@ -69,7 +71,7 @@ export function CalendarButton({
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            Transaction date
+                            {label}
                         </Text>
 
                         <Text

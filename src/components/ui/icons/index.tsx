@@ -96,6 +96,7 @@ import {
     WalletCards,
     Wrench,
     X,
+    Folder,
     Gamepad2
 } from 'lucide-react-native';
 
@@ -114,6 +115,7 @@ export const Icons = {
     users: Users,
     shapes: Shapes,
     globe: Globe,
+    folder: Folder,
     palette: Palette,
     helpCircle: CircleHelp,
     user: Users,

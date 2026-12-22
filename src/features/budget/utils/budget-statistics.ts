@@ -17,7 +17,10 @@ function startOfDay(date: Date): Date {
     );
 }
 
-function getBudgetPeriod(
+const dayNumber = (date: Date) =>
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
+
+export function getBudgetPeriod(
     budget: Budget,
     now: Date = new Date(),
 ): BudgetPeriod {
@@ -43,6 +46,20 @@ function getBudgetPeriod(
             break;
         }
 
+        case 'BIWEEKLY': {
+            const anchor = startOfDay(new Date(budget.startDate ?? budget.createdAt));
+            const periods = Math.max(0, Math.floor((dayNumber(now) - dayNumber(anchor)) / 14));
+            start = new Date(anchor);
+            start.setDate(start.getDate() + periods * 14);
+            end = new Date(start);
+            end.setDate(end.getDate() + 14);
+            break;
+        }
+        case 'CUSTOM':
+            start = startOfDay(new Date(budget.startDate ?? budget.createdAt));
+            end = startOfDay(new Date(budget.endDate ?? start));
+            end.setDate(end.getDate() + 1);
+            break;
         case 'MONTHLY':
             start = new Date(year, month, 1);
             end = new Date(year, month + 1, 1);
@@ -86,14 +103,19 @@ export function getBudgetSpentAmount(
     categories: Category[],
     now: Date = new Date(),
 ): number {
-    const { start, end } = getBudgetPeriod(budget, now);
+    return spentInPeriod(budget, transactions, categories, getBudgetPeriod(budget, now));
+}
+
+function spentInPeriod(
+    budget: Budget, transactions: Transaction[], categories: Category[], { start, end }: BudgetPeriod,
+) {
 
     // Lấy danh sách category ID của budget
     let categoryIds: string[] = [];
 
     try {
         const parsed = JSON.parse(budget.categoryIdsJson);
-        categoryIds = parsed.ids ?? [];
+        categoryIds = Array.isArray(parsed.ids) ? parsed.ids : [];
     } catch {
         console.warn('Invalid categoryIdsJson:', budget.id);
     }
@@ -114,6 +136,8 @@ export function getBudgetSpentAmount(
         ) {
             return total;
         }
+
+        if (budget.isGlobal) return total + transaction.amount;
 
         // Ưu tiên customCategoryId
         // Nếu không có thì tìm category bằng tên
@@ -150,7 +174,27 @@ export function getBudgetDaysRemaining(
     }
 
     // Count local calendar dates even across a daylight-saving transition.
-    const dayNumber = (date: Date) =>
-        Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
-    return dayNumber(endDate) - dayNumber(today);
+    const first = budget.startDate == null ? today : new Date(budget.startDate);
+    return Math.max(0, dayNumber(endDate) - Math.max(dayNumber(today), dayNumber(first)));
+}
+export function getBudgetCarry(
+    budget: Budget, transactions: Transaction[], categories: Category[], now = new Date(),
+) {
+    if (!budget.rollover || budget.frequency === 'CUSTOM') return 0;
+    const first = getBudgetPeriod(budget, new Date(budget.createdAt)).start;
+    const current = getBudgetPeriod(budget, now).start;
+    if (current <= first) return 0;
+    const years = current.getFullYear() - first.getFullYear();
+    const days = dayNumber(current) - dayNumber(first);
+    const periods = {
+        DAILY: days,
+        WEEKLY: Math.floor(days / 7),
+        BIWEEKLY: Math.floor(days / 14),
+        MONTHLY: years * 12 + current.getMonth() - first.getMonth(),
+        YEARLY: years,
+    }[budget.frequency];
+    // All completed allowances minus their expenses equals accumulated rollover.
+    return periods * budget.amount - spentInPeriod(budget, transactions, categories, {
+        start: first, end: current,
+    });
 }

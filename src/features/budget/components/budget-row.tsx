@@ -5,10 +5,11 @@ import { hexToAlpha } from '@/utils/color';
 import { formatCurrency } from '@/utils/format-currency';
 import { Text, View } from 'react-native';
 
-type BudgetFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+import type { BudgetFrequency } from '../types/budget.type';
 
 type BudgetRowProp = {
     amount: number;
+    carry?: number;
     spentAmount: number;
     name: string;
     frequency: BudgetFrequency;
@@ -19,6 +20,7 @@ type BudgetRowProp = {
 
 export const BudgetRow = ({
     amount,
+    carry = 0,
     spentAmount,
     name,
     frequency,
@@ -29,12 +31,13 @@ export const BudgetRow = ({
     const { theme } = useTheme();
 
     // Remaining budget
-    const remaining = amount - spentAmount;
+    const available = amount + carry;
+    const remaining = available - spentAmount;
 
     // Spending percentage
-    const percentage = amount > 0
-        ? (spentAmount / amount) * 100
-        : 0;
+    const percentage = available > 0
+        ? (spentAmount / available) * 100
+        : 100;
 
     // Daily spending allowance
     const perDay = daysRemaining > 0
@@ -81,7 +84,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        {frequency}
+                        {frequency}{carry !== 0 ? ' · Rollover ' + formatCurrency(carry) : ''}
                     </Text>
                 </View>
 
@@ -105,7 +108,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        {percentage.toFixed(2)}% spent
+                        {available > 0 ? percentage.toFixed(2) + '% spent' : 'No allowance remaining'}
                     </Text>
 
                     <Text

@@ -1,3 +1,4 @@
+import { colorPalette as palette } from '@/theme/color-palette';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView,
@@ -14,12 +15,6 @@ import { parseOpeningBalance } from './utils/opening-balance';
 
 const icons = ['wallet', 'creditCard', 'bank', 'briefcase', 'home', 'cart',
     'heart', 'star', 'gift', 'plane', 'car', 'game'] as const;
-const palette = [
-    '#F44336', '#EF5350', '#FF5252', '#E91E63', '#EC407A', '#9C27B0', '#AB47BC', '#673AB7',
-    '#7E57C2', '#3F51B5', '#5C6BC0', '#2196F3', '#42A5F5', '#03A9F4', '#00BCD4', '#26C6DA',
-    '#009688', '#26A69A', '#4CAF50', '#66BB6A', '#8BC34A', '#9CCC65', '#FFC107', '#FFB300',
-    '#FF9800', '#FB8C00', '#FF7043', '#795548', '#8D6E63', '#607D8B', '#78909C',
-];
 const options = [
     ['isDefault', 'Default Account'],
     ['includeInTotal', 'Include in Total Balance'],

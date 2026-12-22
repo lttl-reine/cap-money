@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { Pressable } from 'react-native';
 
 import { AppIcon } from '@/components/ui/icons';
@@ -6,16 +6,17 @@ import { useTheme } from '@/theme/theme-provider';
 
 type FloatingButtonProps = {
     label?: string;
+    href?: Href;
 };
 
 export function FloatingButton({
     label = 'Add Transaction',
+    href = '/transaction',
 }: FloatingButtonProps) {
-    const router = useRouter();
     const { theme } = useTheme();
 
     const handlePress = () => {
-        router.push('/transaction');
+        router.push(href);
     };
 
     return (
