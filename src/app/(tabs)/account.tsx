@@ -1,3 +1,9 @@
+import { useState } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTheme } from '@/theme/theme-provider';
+import { AccountTabs, type AccountTab } from '@/features/account/components/account-tabs';
+import LoanScreen from '@/features/loan/loan-screen';
+import TransferHistoryScreen from '@/features/account/transfer-history-screen';
 import { QueryState, RefreshNotice } from '@/components/ui/query-state';
 import { useAccounts } from '@/features/account/hooks/use-accounts';
 import { useTransactions } from '@/features/transaction/hooks/use-transactions';
@@ -7,6 +13,17 @@ import { useReorderAccounts } from '@/features/account/hooks/use-reorder-account
 import { Alert } from 'react-native';
 
 export default function AccountPage() {
+    const [tab, setTab] = useState<AccountTab>('accounts');
+    const { theme } = useTheme();
+    return (
+        <SafeAreaView edges={['top']} className="flex-1" style={{ backgroundColor: theme.background }}>
+            <AccountTabs value={tab} onChange={setTab} />
+            {tab === 'accounts' ? <Accounts /> : tab === 'loans' ? <LoanScreen /> : <TransferHistoryScreen />}
+        </SafeAreaView>
+    );
+}
+
+function Accounts() {
     const accounts = useAccounts();
     const transactions = useTransactions();
     const remove = useDeleteAccount();

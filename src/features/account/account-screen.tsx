@@ -3,7 +3,7 @@ import { getTotalBalance } from './utils/account.utils';
 import { getDateRange } from '../statistic/utils/statistic-date';
 import { getTransactionSummary, filterTransactions } from '../statistic/utils/statistic-utils';
 import { Button } from '@/components/ui/button';
-import { AppIcon, isValidIcon } from '@/components/ui/icons';
+import { isValidIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useTheme } from '@/theme/theme-provider';
 import { useMemo, useState } from 'react';
@@ -63,50 +63,17 @@ const AccountScreen = ({
             contentContainerStyle={{
                 paddingHorizontal: 16,
                 paddingBottom: 32,
-                paddingTop: 48,
+                paddingTop: 0,
             }}
             ListHeaderComponent={
                 <>
-                    {/* 3 options */}
-                    <View className="flex-row gap-3 mt-8">
-                        <View
-                            style={{ backgroundColor: theme.primary }}
-                            className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4"
-                        >
-                            <AppIcon name="walletCard" color={theme.text} size={24} />
-                            <Text style={{ color: theme.text }} className="text-sm font-bold">
-                                Tài khoản
-                            </Text>
-                        </View>
-
-                        <View
-                            style={{ backgroundColor: theme.surface }}
-                            className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4"
-                        >
-                            <AppIcon name="fileSpreadsheet" color={theme.primary} size={24} />
-                            <Text style={{ color: theme.text }} className="text-sm">
-                                Khoản vay
-                            </Text>
-                        </View>
-
-                        <View
-                            style={{ backgroundColor: theme.surface }}
-                            className="flex-1 basis-0 min-w-0 rounded-2xl items-center justify-center gap-2 p-4"
-                        >
-                            <AppIcon name="arrowLeftRight" color={theme.primary} size={24} />
-                            <Text numberOfLines={1} style={{ color: theme.text }} className="text-xs">
-                                Lịch sử chuyển khoản
-                            </Text>
-                        </View>
-                    </View>
-
                     <SegmentedControl
                         options={navOptions}
                         value={selectedPeriod}
                         onChange={setSelectedPeriod}
                         size="sm"
                         fullWidth
-                        className="mt-8 mb-4"
+                        className="mb-4"
                     />
 
                     <AccountOverview

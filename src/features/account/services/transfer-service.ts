@@ -1,4 +1,4 @@
-import { doc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDocs, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/services/firebase/config';
 import { getBackupCollection } from '@/services/firebase/firestore-paths';
 import { transferBalances, type Transfer } from '../utils/transfer';
@@ -32,4 +32,13 @@ export function recordTransfer(backup: string, id: string, data: Transfer) {
         tx.update(target, { initialBalance: credit });
         tx.set(record, { ...data, id, currencyCode: 'VND', createdAt: serverTimestamp() });
     });
+}
+
+export async function getTransfers(backup: string) {
+    const result = await getDocs(getBackupCollection(backup, 'transfers'));
+    return result.docs.map(snapshot => {
+        const data = snapshot.data();
+        if (!Number.isFinite(data.amount) || !Number.isFinite(data.date)) throw new Error('Invalid transfer');
+        return { ...data, id: snapshot.id } as Transfer & { id: string };
+    }).sort((a, b) => b.date - a.date);
 }

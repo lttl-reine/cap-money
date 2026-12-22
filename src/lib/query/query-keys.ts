@@ -6,6 +6,8 @@ function resource(name: string) {
 }
 
 export const queryKeys = {
+    loans: resource('loans'),
+    transfers: resource('transfers'),
     accounts: resource('accounts'),
     categories: resource('categories'),
     transactions: resource('transactions'),

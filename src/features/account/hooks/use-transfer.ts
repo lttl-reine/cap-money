@@ -15,6 +15,9 @@ export function useTransfer(backup = BACKUP_ID) {
             recordId.current ??= newTransferId(backup);
             return recordTransfer(backup, recordId.current, data);
         },
-        onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.accounts.list(backup) }),
+        onSuccess: () => Promise.all([
+            client.invalidateQueries({ queryKey: queryKeys.accounts.list(backup) }),
+            client.invalidateQueries({ queryKey: queryKeys.transfers.list(backup) }),
+        ]),
     });
 }
