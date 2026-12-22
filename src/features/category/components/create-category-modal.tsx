@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { AppIcon, IconName } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useTheme } from '@/theme/theme-provider';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     KeyboardAvoidingView,
     Modal,
@@ -52,25 +52,14 @@ export const CreateCategoryModal = ({
     );
     const isEdit = !!category;
 
-    const [name, setName] = useState('');
-    const [type, setType] = useState<CategoryType>('EXPENSE');
-    const [colorHex, setColorHex] = useState<string>(CATEGORY_COLORS[0]);
+    const [name, setName] = useState(category?.name ?? '');
+    const [type, setType] = useState<CategoryType>(category?.type ?? 'EXPENSE');
+    const [colorHex, setColorHex] = useState<string>(category?.colorHex ?? CATEGORY_COLORS[0]);
     const [selectedIcon, setSelectedIcon] = useState<IconName>(
-        CATEGORY_ICONS[0],
+        (category?.icon as IconName) ?? CATEGORY_ICONS[0],
     );
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-
-    // Reset (hoặc nạp dữ liệu cũ khi sửa) mỗi lần mở modal
-    useEffect(() => {
-        if (!visible) return;
-
-        setName(category?.name ?? '');
-        setType(category?.type ?? 'EXPENSE');
-        setColorHex(category?.colorHex ?? CATEGORY_COLORS[0]);
-        setSelectedIcon((category?.icon as IconName) ?? CATEGORY_ICONS[0]);
-        setError('');
-    }, [visible, category]);
 
     const handleSubmit = async () => {
         const trimmedName = name.trim();

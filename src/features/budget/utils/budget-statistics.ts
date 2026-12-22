@@ -1,6 +1,6 @@
-import { Budget } from '@/features/budget/types/budget.type';
-import { Category } from '@/features/category/types/category.type';
-import { Transaction } from '@/features/transaction/types/transaction.type';
+import type { Budget } from '@/features/budget/types/budget.type';
+import type { Category } from '@/features/category/types/category.type';
+import type { Transaction } from '@/features/transaction/types/transaction.type';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -69,15 +69,8 @@ function getBudgetPeriod(
 
     // Giới hạn theo endDate nếu có
     if (budget.endDate != null) {
-        const budgetEnd = new Date(
-            budget.endDate + 1,
-        );
-
-        const endExclusive = new Date(
-            budgetEnd.getFullYear(),
-            budgetEnd.getMonth(),
-            budgetEnd.getDate(),
-        );
+        const endExclusive = startOfDay(new Date(budget.endDate));
+        endExclusive.setDate(endExclusive.getDate() + 1);
 
         if (endExclusive < end) {
             end = endExclusive;
@@ -156,7 +149,8 @@ export function getBudgetDaysRemaining(
         return 0;
     }
 
-    return Math.ceil(
-        (endDate.getTime() - today.getTime()) / DAY_MS,
-    );
+    // Count local calendar dates even across a daylight-saving transition.
+    const dayNumber = (date: Date) =>
+        Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
+    return dayNumber(endDate) - dayNumber(today);
 }

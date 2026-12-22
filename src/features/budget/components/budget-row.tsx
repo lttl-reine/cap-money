@@ -41,12 +41,6 @@ export const BudgetRow = ({
         ? Math.max(remaining, 0) / daysRemaining
         : 0;
 
-    const frequencyLabel: Record<BudgetFrequency, string> = {
-        DAILY: 'Daily',
-        WEEKLY: 'Weekly',
-        MONTHLY: 'Monthly',
-        YEARLY: 'Yearly',
-    };
 
     const progressColor = percentage >= 100
         ? theme.danger

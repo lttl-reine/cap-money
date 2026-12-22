@@ -1,10 +1,19 @@
-import StatisticDetailScreen from '@/features/statistic/statistic-detail-screen';
 import { useLocalSearchParams } from 'expo-router';
+import { InvalidRoute } from '@/components/ui/invalid-route';
+import StatisticDetailScreen from '@/features/statistic/statistic-detail-screen';
+import { isDocumentId } from '@/utils/route-params';
 
 export default function StatisticDetailPage() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id, start, end, accountId } = useLocalSearchParams();
+    if (typeof id !== 'string' || !id.trim() ||
+        (accountId !== undefined && !isDocumentId(accountId))) return <InvalidRoute />;
 
-    return (
-        <StatisticDetailScreen id={id} />
-    );
+    if (start === undefined && end === undefined) {
+        return <StatisticDetailScreen id={id} accountId={accountId} range={null} />;
+    }
+    const timestamp = (value: unknown) => typeof value === 'string' && /^-?\d+$/.test(value)
+        && Number.isFinite(new Date(Number(value)).getTime());
+    if (!timestamp(start) || !timestamp(end) || Number(start) >= Number(end)) return <InvalidRoute />;
+    return <StatisticDetailScreen id={id} accountId={accountId}
+        range={{ start: Number(start), end: Number(end) }} />;
 }

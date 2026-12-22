@@ -2,6 +2,7 @@ import { IconName } from "@/components/ui/icons";
 
 export type Account = {
     id: string;
+    order?: number;
     name: string;
     currencyCode: string;
     icon: string;

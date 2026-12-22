@@ -1,6 +1,6 @@
+import { getBackupCollection } from '@/services/firebase/firestore-paths';
 
 import {
-    collection,
     deleteDoc,
     doc,
     getDoc,
@@ -11,7 +11,6 @@ import {
     where
 } from 'firebase/firestore';
 
-import { db } from '@/services/firebase/config';
 import {
     CreateTransactionData,
     Transaction,
@@ -19,7 +18,7 @@ import {
 } from '../types/transaction.type';
 
 const getTransactionsRef = (backupId: string) => {
-    return collection(db, 'cloud_backups', backupId, 'transactions');
+    return getBackupCollection(backupId, 'transactions');
 };
 
 // Lấy toàn bộ giao dịch
@@ -39,13 +38,7 @@ export const getTransactionById = async (
     backupId: string,
     transactionId: string,
 ): Promise<Transaction | null> => {
-    const transactionRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'transactions',
-        transactionId,
-    );
+    const transactionRef = doc(getTransactionsRef(backupId), transactionId);
 
     const snapshot = await getDoc(transactionRef);
 
@@ -103,13 +96,7 @@ export const updateTransaction = async (
     transactionId: string,
     data: UpdateTransactionData,
 ): Promise<void> => {
-    const transactionRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'transactions',
-        transactionId,
-    );
+    const transactionRef = doc(getTransactionsRef(backupId), transactionId);
 
     await updateDoc(transactionRef, data);
 };
@@ -119,13 +106,7 @@ export const deleteTransaction = async (
     backupId: string,
     transactionId: string,
 ): Promise<void> => {
-    const transactionRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'transactions',
-        transactionId,
-    );
+    const transactionRef = doc(getTransactionsRef(backupId), transactionId);
 
     await deleteDoc(transactionRef);
 };
@@ -136,12 +117,7 @@ export const getTransactionsByAccountAndCategory = async (
     accountId: string,
     categoryId: string,
 ): Promise<Transaction[]> => {
-    const transactionsRef = collection(
-        db,
-        'cloud_backups',
-        backupId,
-        'transactions',
-    );
+    const transactionsRef = getTransactionsRef(backupId);
 
     const q = query(
         transactionsRef,

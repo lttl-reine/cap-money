@@ -1,6 +1,5 @@
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 type MonthNavigatorProps = {
@@ -15,15 +14,6 @@ export const MonthNavigator = ({
     const { theme } = useTheme();
 
 
-
-    const [currentMonth, setCurrentMonth] = useState(
-        () => {
-            const today = new Date();
-            return new Date(today.getFullYear(), today.getMonth(), 1);
-        }
-    );
-
-    const year = currentMonth.getFullYear();
 
     const changeMonth = (delta: number) =>
         onChange(new Date(month.getFullYear(), month.getMonth() + delta, 1));

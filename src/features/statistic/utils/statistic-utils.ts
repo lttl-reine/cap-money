@@ -1,5 +1,5 @@
-import { Category } from "@/features/category/types/category.type";
-import { Transaction } from "@/features/transaction/types/transaction.type";
+import type { Category } from "@/features/category/types/category.type";
+import type { Transaction } from "@/features/transaction/types/transaction.type";
 
 
 export type CategoryStatistic = {
@@ -9,7 +9,19 @@ export type CategoryStatistic = {
     percentage: number;
     colorHex: string;
     icon?: string;
+    transactions: Transaction[];
 };
+
+export function filterTransactions(
+    transactions: Transaction[],
+    range: { start: number; end: number } | null,
+    accountId?: string | null,
+) {
+    return transactions.filter(item =>
+        (!accountId || item.accountId === accountId) &&
+        (!range || (item.date >= range.start && item.date < range.end)),
+    );
+}
 
 export function getTransactionSummary(
     transactions: Transaction[],
@@ -42,18 +54,11 @@ export function getCategoryStatistics(
             continue;
         }
 
-        // Ưu tiên ID nếu giao dịch có customCategoryId.
-        // Giao dịch system category có thể chỉ có category là tên.
-        const categoryId =
-            transaction.customCategoryId ??
-            transaction.category;
-
-        const category = categories.find(
-            item =>
-                item.id === categoryId ||
-                item.name === transaction.category,
-        );
-
+        const categoryId = transaction.customCategoryId ?? transaction.category;
+        const category = categories.find(item => item.id === categoryId)
+            ?? (transaction.customCategoryId == null
+                ? categories.find(item => item.name === transaction.category)
+                : undefined);
         const id = category?.id ?? categoryId;
         const name = category?.name ?? transaction.category;
 
@@ -61,12 +66,14 @@ export function getCategoryStatistics(
 
         if (existing) {
             existing.amount += transaction.amount;
+            existing.transactions.push(transaction);
         } else {
             categoryMap.set(id, {
                 id,
                 name,
                 amount: transaction.amount,
                 percentage: 0,
+                transactions: [transaction],
                 colorHex: category?.colorHex ?? '#64748B',
                 icon: category?.icon,
             });

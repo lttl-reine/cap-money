@@ -25,12 +25,12 @@ export const FinancialOverviewCard = (
                         color: theme.textMuted
                     }}
                     className='text-xs'>
-                    Balance
+                    Net income
                 </Text>
                 <View className='flex-row items-center gap-2'>
                     <Text
                         style={{
-                            color: theme.success
+                            color: balance < 0 ? theme.danger : theme.success
                         }}
                         className='font-semibold text-xl'>
                         {formatCurrency(balance)}
@@ -51,7 +51,7 @@ export const FinancialOverviewCard = (
                             color: theme.text
                         }}
                         className='font-semibold text-xl'>
-                        15%
+                        {income && income > 0 ? ((balance / income) * 100).toFixed(1) + '%' : '—'}
                     </Text>
                 </View>
 

@@ -1,39 +1,36 @@
-import { BACKUP_ID } from '@/config/backup';
-import { getAccounts } from '@/features/account/services/account-service';
-import { Account } from '@/features/account/types/account.type';
-import { getCategories } from '@/features/category/services/category-service';
-import { Category } from '@/features/category/types/category.type';
+import { InvalidRoute } from '@/components/ui/invalid-route';
+import { isDocumentId } from '@/utils/route-params';
+import { useTransactionById } from '@/features/transaction/hooks/use-transaction-by-id';
+import { useTransactionAction } from '@/features/transaction/hooks/use-transaction-action';
+import { QueryState, RefreshNotice } from '@/components/ui/query-state';
+import { useAccounts } from '@/features/account/hooks/use-accounts';
+import { useCategories } from '@/features/category/hooks/use-categories';
+import { useCreateTransaction } from '@/features/transaction/hooks/use-create-transaction';
+import { Alert } from 'react-native';
+import { useRef } from 'react';
 import CreateTransactionScreen from '@/features/transaction/create-transaction-screen';
-import { createTransaction } from '@/features/transaction/services/transaction-service';
 import { TransactionType } from '@/features/transaction/types/transaction.type';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 
 export default function TransactionCreatePage() {
 
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [loading, setLoading] = useState(true);
+    const { editId } = useLocalSearchParams();
+    if (editId !== undefined && !isDocumentId(editId)) return <InvalidRoute />;
+    return <TransactionForm key={editId} id={editId ?? ''} />;
+}
 
-    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
-    const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-
-    useEffect(() => {
-        async function loadData() {
-            try {
-                const accountsData = await getAccounts(BACKUP_ID);
-                setAccounts(accountsData);
-                const categoriesData = await getCategories(BACKUP_ID);
-                setCategories(categoriesData)
-            } catch (error) {
-                console.error('Failed to load data:', error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        loadData();
-    }, []);
+function TransactionForm({ id }: { id: string }) {
+    const existing = useTransactionById(id);
+    const update = useTransactionAction(id);
+    const accounts = useAccounts();
+    const categories = useCategories();
+    const create = useCreateTransaction();
+    const saving = useRef(false);
+    if (id && existing.data === null) return <InvalidRoute />;
+    if (id && !existing.data) return <QueryState queries={[existing]} />;
+    if (!accounts.data || !categories.data) {
+        return <QueryState queries={[accounts, categories]} />;
+    }
 
     const handleCreateTransaction = async (data: {
         type: TransactionType;
@@ -43,8 +40,10 @@ export default function TransactionCreatePage() {
         date: Date;
         details: string;
     }) => {
+        if (saving.current) return;
+        saving.current = true;
         try {
-            const selectedCategory = categories.find(
+            const selectedCategory = categories.data.find(
                 category => category.id === data.categoryId,
             );
 
@@ -52,7 +51,7 @@ export default function TransactionCreatePage() {
                 throw new Error('Category not found');
             }
 
-            await createTransaction(BACKUP_ID, {
+            const values = {
                 accountId: data.accountId,
                 amount: data.amount,
                 category: selectedCategory.name,
@@ -60,25 +59,33 @@ export default function TransactionCreatePage() {
                 date: data.date.getTime(),
                 type: data.type,
                 note: data.details,
-                photoPath: null,
-                latitude: null,
-                longitude: null,
-                recurringTransactionId: null,
-            });
+            };
+            if (id) {
+                await update.mutateAsync({ type: 'edit', changes: values });
+            } else {
+                await create.mutateAsync(values);
+            }
 
             router.back();
 
-        } catch (error) {
-            console.error('Failed to create transaction:', error);
+        } catch {
+            saving.current = false;
+            Alert.alert('Không thể lưu giao dịch. Vui lòng thử lại.');
         }
     };
 
     return (
-        <CreateTransactionScreen
-            accounts={accounts}
-            categories={categories}
-            onConfirm={handleCreateTransaction}
-            onCancel={() => router.back()}
-        />
+        <>
+            <RefreshNotice queries={[accounts, categories]} />
+            <CreateTransactionScreen
+                accounts={accounts.data}
+                initial={existing.data ?? undefined}
+                imageUri={existing.data?.photoPath}
+                saving={create.isPending || update.isPending}
+                categories={categories.data}
+                onConfirm={handleCreateTransaction}
+                onCancel={() => router.back()}
+            />
+        </>
     );
 }

@@ -1,7 +1,8 @@
+import type { Transaction } from './types/transaction.type';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-    View
+    Alert, ScrollView, View
 } from 'react-native';
 
 
@@ -22,8 +23,10 @@ type TransactionType = 'EXPENSE' | 'INCOME';
 type CreateTransactionScreenProps = {
     accounts: Account[];
     categories: Category[];
+    initial?: Transaction;
     imageUri?: string | null;
 
+    saving?: boolean;
     onConfirm: (data: {
         type: TransactionType;
         amount: number;
@@ -39,21 +42,25 @@ type CreateTransactionScreenProps = {
 export default function CreateTransactionScreen({
     accounts,
     categories,
+    initial,
     imageUri,
     onCancel,
+    saving,
     onConfirm,
 }: CreateTransactionScreenProps) {
     const { theme } = useTheme();
 
     // Transaction state
-    const [type, setType] = useState<TransactionType>('EXPENSE');
-    const [amount, setAmount] = useState('');
-    const [date, setDate] = useState(new Date());
-    const [details, setDetails] = useState('');
+    const [type, setType] = useState<TransactionType>(initial?.type ?? 'EXPENSE');
+    const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+    const [date, setDate] = useState(() => new Date(initial?.date ?? Date.now()));
+    const [details, setDetails] = useState(initial?.note ?? '');
 
     // Selected items
-    const [selectedAccountId, setSelectedAccountId] = useState('');
-    const [selectedCategoryId, setSelectedCategoryId] = useState('');
+    const [accountChoice, setSelectedAccountId] = useState(initial?.accountId ?? '');
+    const [categoryChoice, setSelectedCategoryId] = useState(() =>
+        initial?.customCategoryId ?? categories.find(item =>
+            item.type === initial?.type && item.name === initial.category)?.id ?? '');
 
     // Account dropdown items
     const accountItems: DropdownItem[] = useMemo(
@@ -84,51 +91,22 @@ export default function CreateTransactionScreen({
         [filteredCategories],
     );
 
-    // Get selected category
-    const selectedCategory = categories.find(
-        category => category.id === selectedCategoryId,
-    );
-
-    // Keep selected category valid when type changes
-    useEffect(() => {
-        if (filteredCategories.length === 0) {
-            setSelectedCategoryId('');
-            return;
-        }
-
-        const exists = filteredCategories.some(
-            category => category.id === selectedCategoryId,
-        );
-
-        if (!exists) {
-            setSelectedCategoryId(filteredCategories[0].id);
-        }
-    }, [filteredCategories, selectedCategoryId]);
-
-    // Keep selected account valid
-    useEffect(() => {
-        if (accounts.length === 0) {
-            setSelectedAccountId('');
-            return;
-        }
-
-        const exists = accounts.some(
-            account => account.id === selectedAccountId,
-        );
-
-        if (!exists) {
-            setSelectedAccountId(accounts[0].id);
-        }
-    }, [accounts, selectedAccountId]);
+    const selectedCategory = filteredCategories.find(item => item.id === categoryChoice)
+        ?? (initial && initial.type === type ? undefined : filteredCategories[0]);
+    const selectedCategoryId = selectedCategory?.id ?? '';
+    const selectedAccountId = accounts.some(item => item.id === accountChoice)
+        ? accountChoice : initial ? '' : accounts.find(item => item.isDefault)?.id ?? accounts[0]?.id ?? '';
 
     const handleConfirm = () => {
         const numericAmount = Number(amount);
 
-        if (!numericAmount || numericAmount <= 0) {
+        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+            Alert.alert("Enter a positive amount.");
             return;
         }
 
         if (!selectedAccountId || !selectedCategoryId) {
+            Alert.alert('Select an account and category.');
             return;
         }
 
@@ -143,8 +121,8 @@ export default function CreateTransactionScreen({
     };
 
     return (
-        <View
-            className="flex-1 p-4 pb-6 pt-12"
+        <ScrollView keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ flexGrow: 1 }} contentContainerClassName="p-4 pb-6 pt-12"
             style={{ backgroundColor: theme.background }}
         >
             {/* Hero Card */}
@@ -160,8 +138,8 @@ export default function CreateTransactionScreen({
 
             {/* Account & Category */}
             <TransactionSelectors
-                categoryItems={categoryItems}
-                accountItems={accountItems}
+                categoryItems={selectedCategoryId ? categoryItems : [{ id: '', label: 'Select category' }, ...categoryItems]}
+                accountItems={selectedAccountId ? accountItems : [{ id: '', label: 'Select account' }, ...accountItems]}
                 selectedCategoryId={selectedCategoryId}
                 selectedAccountId={selectedAccountId}
                 onCategoryChange={setSelectedCategoryId}
@@ -185,8 +163,9 @@ export default function CreateTransactionScreen({
             {/* Bottom Actions */}
             <TransactionFormActions
                 onCancel={onCancel}
+                saving={saving}
                 onConfirm={handleConfirm}
             />
-        </View>
+        </ScrollView>
     );
 }

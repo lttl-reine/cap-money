@@ -31,9 +31,9 @@ export const TransactionHeroCard = ({
         ? normalizeColor(selectedCategory.colorHex)
         : theme.primary;
 
-    const { height } = useWindowDimensions();
+    const { height, width } = useWindowDimensions();
 
-    const cardSize = height * 0.45;
+    const cardSize = Math.min(width - 48, height * 0.45);
 
     return (
         <View
@@ -123,13 +123,13 @@ export const TransactionHeroCard = ({
 
             {/* Phần dưới: số tiền nằm ngay trên ô nhập chi tiết */}
             <View className="px-4 pb-4 gap-3">
-                {!imageUri && (
+                <View style={imageUri ? { backgroundColor: theme.surface, borderRadius: 18 } : undefined}>
                     <TransactionAmountInput
                         type={type}
                         value={amount}
                         onChangeText={onChangeAmount}
                     />
-                )}
+                </View>
 
                 {/* Details */}
                 <View

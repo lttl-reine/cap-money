@@ -20,7 +20,7 @@ export const PercentageLabel = ({
     icon,
     color,
     percentage = 0,
-    value = 12341,
+    value = 0,
     onPress,
 }: PercentageLabelProps) => {
     const { theme } = useTheme();

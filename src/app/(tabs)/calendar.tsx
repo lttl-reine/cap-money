@@ -1,31 +1,25 @@
-import { BACKUP_ID } from '@/config/backup';
-import { getAccounts } from '@/features/account/services/account-service';
-import { Account } from '@/features/account/types/account.type';
+import { QueryState, RefreshNotice } from '@/components/ui/query-state';
+import { useAccounts } from '@/features/account/hooks/use-accounts';
+import { useTransactions } from '@/features/transaction/hooks/use-transactions';
+import { useCategories } from '@/features/category/hooks/use-categories';
 import CalendarScreen from '@/features/calendar/calendar-screen';
-import { getTransactions } from '@/features/transaction/services/transaction-service';
-import { Transaction } from '@/features/transaction/types/transaction.type';
-import { useEffect, useState } from 'react';
 
 export default function CalendarPage() {
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [accounts, setAccounts] = useState<Account[]>([])
-    const [loading, setLoading] = useState(true);
+    const accounts = useAccounts();
+    const transactions = useTransactions();
+    const categories = useCategories();
+    if (!accounts.data || !transactions.data || !categories.data) {
+        return <QueryState queries={[accounts, transactions, categories]} />;
+    }
 
-    useEffect(() => {
-        async function loadData() {
-            try {
-                const transactionsData = await getTransactions(BACKUP_ID)
-                const accountsData = await getAccounts(BACKUP_ID)
-                setTransactions(transactionsData)
-                setAccounts(accountsData)
-            } catch (error) {
-                console.error('Failed to load data:', error);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        loadData();
-    }, [])
-    return <CalendarScreen accounts={accounts} transactions={transactions} />;
+    return (
+        <>
+            <RefreshNotice queries={[accounts, transactions, categories]} />
+            <CalendarScreen
+                accounts={accounts.data}
+                transactions={transactions.data}
+                categories={categories.data}
+            />
+        </>
+    );
 }

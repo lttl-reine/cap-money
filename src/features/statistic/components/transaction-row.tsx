@@ -17,7 +17,7 @@ export const TransactionRow = (
     const { theme } = useTheme();
     return (
         <View className='flex-row justify-between items-center mt-4 gap-2'>
-            <View className='flex-row gap-2'>
+            <View className='flex-1 flex-row gap-2'>
                 <View
                     style={{ backgroundColor: theme.dangerSoft }}
                     className="w-12 h-12 rounded-full items-center justify-center"
@@ -25,16 +25,16 @@ export const TransactionRow = (
                     <AppIcon name={icon ?? 'wallet'} size={22} color={theme.danger} />
                 </View>
                 <View
-                    className='flex '>
+                    className='flex-1'>
                     <View className='flex-row gap-2 '>
                         <Text
                             style={{
                                 color: theme.text
                             }}
-                            className='font-bold'>
+                            numberOfLines={1} className='shrink font-bold'>
                             {name}
                         </Text>
-                        <AppIcon name="camera" color={theme.textMuted} />
+                        {image && <AppIcon name="camera" color={theme.textMuted} />}
                     </View>
 
                     <Text

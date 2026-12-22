@@ -12,7 +12,6 @@ type TransactionAmountInputProps = {
 
 
 const ICON_EDGE = 24;
-const INPUT_SIDE_PADDING = 56;
 
 export const TransactionAmountInput = ({
     type,

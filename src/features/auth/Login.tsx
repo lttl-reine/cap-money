@@ -71,7 +71,7 @@ export default function LoginScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Don't have an account?
+                    Don&apos;t have an account?
                 </Text>
                 <Pressable onPress={() => router.push('/signup')}>
                     <Text

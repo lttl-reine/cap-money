@@ -5,11 +5,13 @@ import { Pressable, Text, View } from 'react-native';
 
 type TransactionFormActionsProps = {
     onCancel: () => void;
+    saving?: boolean;
     onConfirm: () => void;
 };
 
 export const TransactionFormActions = ({
     onCancel,
+    saving,
     onConfirm,
 }: TransactionFormActionsProps) => {
     const { theme } = useTheme();
@@ -18,7 +20,7 @@ export const TransactionFormActions = ({
         <View className="flex-row items-center justify-center gap-8 px-4 py-4">
             <View className="items-center justify-center">
                 <Pressable
-                    onPress={onCancel}
+                    disabled={saving} onPress={onCancel}
                     className="h-16 w-16 items-center justify-center rounded-full"
                     style={{ backgroundColor: theme.surface }}
                 >
@@ -38,7 +40,7 @@ export const TransactionFormActions = ({
             </View>
 
             <Pressable
-                onPress={onConfirm}
+                disabled={saving} onPress={onConfirm}
                 className="h-20 w-20 items-center justify-center rounded-full"
                 style={{ backgroundColor: theme.danger }}
             >

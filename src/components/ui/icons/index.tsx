@@ -88,6 +88,7 @@ import {
     TrainFront,
     Trash,
     TvMinimalPlay,
+    Shapes, Globe, CircleHelp,
     Users,
     UsersRound,
     Utensils,
@@ -95,7 +96,7 @@ import {
     WalletCards,
     Wrench,
     X,
-    Zap
+    Gamepad2
 } from 'lucide-react-native';
 
 // =====================================
@@ -110,6 +111,11 @@ export const Icons = {
     eyeSlash: EyeOff,
     check: Check,
     at: AtSign,
+    users: Users,
+    shapes: Shapes,
+    globe: Globe,
+    palette: Palette,
+    helpCircle: CircleHelp,
     user: Users,
     search: Search,
     plus: Plus,
@@ -189,7 +195,7 @@ export const Icons = {
     entertainment: TvMinimalPlay,
     film: Film,
     music: Music,
-    game: Zap,
+    game: Gamepad2,
     award: Award,
     star: Star,
     drama: Drama,

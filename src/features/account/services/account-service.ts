@@ -1,9 +1,7 @@
-import { isValidIcon } from "@/components/ui/icons"
 import { db } from "@/services/firebase/config"
 import { getBackupCollection } from "@/services/firebase/firestore-paths"
-import { normalizeColor } from "@/utils/color"
 import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
-import { Account, AccountStyle, CreateAccountData, UpdateAccountData } from "../types/account.type"
+import { Account, CreateAccountData, UpdateAccountData } from "../types/account.type"
 
 // Collection refrence
 const getAccountsRef = (backupId: string) => {
@@ -16,10 +14,11 @@ export const getAccounts = async (
 ): Promise<Account[]> => {
     const snapshot = await getDocs(getAccountsRef(backupId))
 
-    return snapshot.docs.map((item) => ({
-        id: item.id,
+    const accounts = snapshot.docs.map((item) => ({
         ...item.data(),
+        id: item.id,
     })) as Account[];
+    return accounts.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
 }
 
 // Get account by Id
@@ -27,13 +26,7 @@ export const getAccountById = async (
     backupId: string,
     accountId: string
 ): Promise<Account | null> => {
-    const accountRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'accounts',
-        accountId
-    );
+    const accountRef = doc(getAccountsRef(backupId), accountId);
 
     const snapshot = await getDoc(accountRef);
 
@@ -42,8 +35,8 @@ export const getAccountById = async (
     }
 
     return {
-        id: snapshot.id,
         ...snapshot.data(),
+        id: snapshot.id,
     } as Account;
 
 }
@@ -64,14 +57,23 @@ export const updateAccount = async (
     accountId: string,
     data: UpdateAccountData,
 ): Promise<void> => {
-    const accountRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'accounts',
-        accountId,
-    );
+    const accountRef = doc(getAccountsRef(backupId), accountId);
 
+    if (data.initialBalance !== undefined && !Number.isSafeInteger(data.initialBalance)) {
+        throw new Error('Invalid opening balance');
+    }
+    if (data.isDefault) {
+        const accounts = await getDocs(getAccountsRef(backupId));
+        const batch = writeBatch(db);
+        for (const item of accounts.docs) {
+            if (item.id !== accountId && item.data().isDefault) {
+                batch.update(item.ref, { isDefault: false });
+            }
+        }
+        batch.update(accountRef, data);
+        await batch.commit();
+        return;
+    }
     await updateDoc(accountRef, data);
 };
 
@@ -80,13 +82,7 @@ export const deleteAccount = async (
     backupId: string,
     accountId: string,
 ): Promise<void> => {
-    const accountRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'accounts',
-        accountId,
-    );
+    const accountRef = doc(getAccountsRef(backupId), accountId);
 
     await deleteDoc(accountRef);
 };
@@ -98,42 +94,10 @@ export const updateAccountOrder = async (
     const batch = writeBatch(db);
 
     accounts.forEach((account, index) => {
-        const accountRef = doc(
-            db,
-            'cloud_backups',
-            backupId,
-            'accounts',
-            account.id,
-        );
+        const accountRef = doc(getAccountsRef(backupId), account.id);
 
         batch.update(accountRef, { order: index });
     });
 
     await batch.commit();
-};
-
-
-export const getAccountStyle = async (
-    backupId: string,
-    accountId: string,
-): Promise<AccountStyle | null> => {
-    const accountRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'accounts',
-        accountId,
-    );
-
-    const snapshot = await getDoc(accountRef);
-
-    if (!snapshot.exists()) return null;
-
-    const data = snapshot.data();
-
-    return {
-        icon: isValidIcon(data.icon) ? data.icon : 'wallet',
-        color: normalizeColor(data.colorHex ?? '#64748B'),
-        name: data.name,
-    };
 };

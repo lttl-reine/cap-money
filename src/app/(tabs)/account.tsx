@@ -1,80 +1,34 @@
-import { BACKUP_ID } from '@/config/backup';
+import { QueryState, RefreshNotice } from '@/components/ui/query-state';
+import { useAccounts } from '@/features/account/hooks/use-accounts';
+import { useTransactions } from '@/features/transaction/hooks/use-transactions';
 import AccountScreen from '@/features/account/account-screen';
-import {
-    deleteAccount,
-    getAccounts,
-    updateAccountOrder,
-} from '@/features/account/services/account-service';
-import { Account } from '@/features/account/types/account.type';
-import { getTransactions } from '@/features/transaction/services/transaction-service';
-import { Transaction } from '@/features/transaction/types/transaction.type';
-import { useCallback, useEffect, useState } from 'react';
+import { useDeleteAccount } from '@/features/account/hooks/use-delete-account';
+import { useReorderAccounts } from '@/features/account/hooks/use-reorder-accounts';
+import { Alert } from 'react-native';
 
 export default function AccountPage() {
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [transactions, setTransactions] = useState<Transaction[]>([]);
-    const [loading, setLoading] = useState(true);
-
-    // Load accounts
-    const loadData = useCallback(async () => {
-        try {
-            setLoading(true);
-
-            const [accountsData, transactionsData] = await Promise.all([
-                getAccounts(BACKUP_ID),
-                getTransactions(BACKUP_ID),
-            ]);
-
-            setAccounts(accountsData);
-            setTransactions(transactionsData);
-        } catch (error) {
-            console.error('Failed to load account data:', error);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        loadData();
-    }, [loadData]);
-
-    // Delete account
-    const handleDeleteAccount = async (accountId: string) => {
-        try {
-            await deleteAccount(BACKUP_ID, accountId);
-
-            setAccounts(current =>
-                current.filter(account => account.id !== accountId),
-            );
-        } catch (error) {
-            console.error('Failed to delete account:', error);
-        }
-    };
-
-    // Reorder accounts
-    const handleReorderAccounts = async (
-        reorderedAccounts: Account[],
-    ) => {
-        const previousAccounts = accounts;
-
-        setAccounts(reorderedAccounts);
-
-        try {
-            await updateAccountOrder(BACKUP_ID, reorderedAccounts);
-        } catch (error) {
-            console.error('Failed to update account order:', error);
-
-            setAccounts(previousAccounts);
-        }
-    };
+    const accounts = useAccounts();
+    const transactions = useTransactions();
+    const remove = useDeleteAccount();
+    const reorder = useReorderAccounts();
+    if (!accounts.data || !transactions.data) {
+        return <QueryState queries={[accounts, transactions]} />;
+    }
 
     return (
-        <AccountScreen
-            accounts={accounts}
-            transactions={transactions}
-            isLoading={loading}
-            onDeleteAccount={handleDeleteAccount}
-            onReorderAccounts={handleReorderAccounts}
-        />
+        <>
+            <RefreshNotice queries={[accounts, transactions]} />
+            <AccountScreen
+                accounts={reorder.isPending ? reorder.variables : accounts.data}
+                transactions={transactions.data}
+                isLoading={false}
+                onDeleteAccount={id => remove.mutate(id, {
+                    onError: () => Alert.alert('Không thể xóa tài khoản'),
+                })}
+                onReorderAccounts={items => reorder.mutate(items, {
+                    onError: () => Alert.alert('Không thể lưu thứ tự tài khoản'),
+                })}
+            />
+        </>
     );
 }

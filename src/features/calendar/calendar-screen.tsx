@@ -1,3 +1,4 @@
+import type { Category } from '@/features/category/types/category.type';
 import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
 import { ScrollView, View } from 'react-native';
@@ -6,7 +7,7 @@ import { FloatingButton } from '@/components/ui/floating-button';
 import { IconName } from '@/components/ui/icons';
 import { useMemo, useState } from 'react';
 import { Account } from '../account/types/account.type';
-import { getAccountAmountByName, getTotalBalance } from '../account/utils/account.utils';
+import { getTotalBalance } from '../account/utils/account.utils';
 import { Transaction } from '../transaction/types/transaction.type';
 import { getTodayExpense } from '../transaction/utils/transaction-statistic';
 import { getTransactionStreak } from '../transaction/utils/transaction-streak';
@@ -17,15 +18,19 @@ import { StatusBadges } from './components/status-badges';
 
 type CalendarProp = {
     transactions: Transaction[],
+    categories: Category[],
     accounts: Account[],
     isLoading?: boolean
 }
-const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => {
+const CalendarScreen = ({ categories, transactions, accounts, isLoading }: CalendarProp) => {
     const { theme } = useTheme();
 
+    const totalBalance = getTotalBalance(accounts);
+    const bank = accounts.find(account => account.name.toLowerCase() === 'bank');
     const streak = getTransactionStreak(transactions);
     const todayExpense = getTodayExpense(transactions);
-    const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+    const [choice, setSelectedAccountId] = useState<string | null>(null);
+    const selectedAccountId = accounts.some(account => account.id === choice) ? choice : null;
 
     const filteredTransactions = useMemo(() => {
         if (!selectedAccountId) {
@@ -49,7 +54,7 @@ const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => 
             >
                 <CalendarHeader />
                 <StatusBadges todayExpense={todayExpense} streak={streak} />
-                <BalanceCard totalBalance={getTotalBalance(accounts)} bankBalance={getAccountAmountByName(accounts, 'bank')} cashBalance={123213123} />
+                <BalanceCard totalBalance={totalBalance} bankBalance={bank?.initialBalance} />
 
                 {/* Account chips */}
                 <ScrollView
@@ -80,7 +85,7 @@ const CalendarScreen = ({ transactions, accounts, isLoading }: CalendarProp) => 
                     ))}
                 </ScrollView>
 
-                <CalendarGrid transactions={filteredTransactions} />
+                <CalendarGrid accountId={selectedAccountId} categories={categories} transactions={filteredTransactions} />
             </ScrollView>
 
             <FloatingButton label="+" />

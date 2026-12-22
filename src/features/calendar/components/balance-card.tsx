@@ -6,13 +6,11 @@ import { Text, View } from 'react-native';
 type BalanceCardProps = {
     totalBalance?: number,
     bankBalance?: number,
-    cashBalance?: number,
 }
 export const BalanceCard = (
     {
         totalBalance = 0,
-        bankBalance = 0,
-        cashBalance = 0
+        bankBalance,
     }: BalanceCardProps) => {
     const { theme } = useTheme();
     return (
@@ -58,7 +56,7 @@ export const BalanceCard = (
                             color: theme.text
                         }}
                         className='font-semibold'>
-                        {formatCurrency(bankBalance)}
+                        {bankBalance == null ? '—' : formatCurrency(bankBalance)}
                     </Text>
                 </View>
 

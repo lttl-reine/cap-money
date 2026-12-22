@@ -1,6 +1,5 @@
-import { db } from '@/services/firebase/config';
+import { getBackupCollection } from '@/services/firebase/firestore-paths';
 import {
-    collection,
     deleteDoc,
     doc,
     getDoc,
@@ -13,7 +12,7 @@ import { Budget, CreateBudgetData, UpdateBudgetData } from '../types/budget.type
 
 // Collection reference
 const getBudgetsRef = (backupId: string) =>
-    collection(db, 'cloud_backups', backupId, 'budgets');
+    getBackupCollection(backupId, 'budgets');
 
 // Get all budgets
 export const getBudgets = async (
@@ -32,13 +31,7 @@ export const getBudgetById = async (
     backupId: string,
     budgetId: string,
 ): Promise<Budget | null> => {
-    const budgetRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'budgets',
-        budgetId,
-    );
+    const budgetRef = doc(getBudgetsRef(backupId), budgetId);
 
     const snapshot = await getDoc(budgetRef);
 
@@ -74,13 +67,7 @@ export const updateBudget = async (
     budgetId: string,
     data: UpdateBudgetData,
 ): Promise<void> => {
-    const budgetRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'budgets',
-        budgetId,
-    );
+    const budgetRef = doc(getBudgetsRef(backupId), budgetId);
 
     await updateDoc(budgetRef, data);
 };
@@ -90,13 +77,7 @@ export const deleteBudget = async (
     backupId: string,
     budgetId: string,
 ): Promise<void> => {
-    const budgetRef = doc(
-        db,
-        'cloud_backups',
-        backupId,
-        'budgets',
-        budgetId,
-    );
+    const budgetRef = doc(getBudgetsRef(backupId), budgetId);
 
     await deleteDoc(budgetRef);
 };

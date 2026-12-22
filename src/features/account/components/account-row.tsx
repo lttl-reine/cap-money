@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { AppIcon, IconName } from '@/components/ui/icons'
 import { useTheme } from '@/theme/theme-provider'
 import { hexToAlpha } from '@/utils/color'
@@ -87,10 +88,19 @@ export const AccountRow = ({
 
             {/* Edit */}
             <Pressable
+                accessibilityLabel={`Edit ${name}`}
+                disabled={isActive}
+                onPress={() => router.push({ pathname: '/account/[id]', params: { id } })}
+                className="items-center justify-center p-2"
+            >
+                <AppIcon name="pencil" color={theme.text} />
+            </Pressable>
+            <Pressable
+                accessibilityLabel={`Delete ${name}`}
                 onPress={handleDelete}
                 className="items-center justify-center mr-2 p-2"
             >
-                <AppIcon name="pencil" />
+                <AppIcon name="trash" color={theme.danger} />
             </Pressable>
         </View>
     )

@@ -1,14 +1,12 @@
 import { useTheme } from '@/theme/theme-provider';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { IconButton } from '@/components/ui/icon-button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { BACKUP_ID } from '@/config/backup';
-import { getCategories } from '@/features/category/services/category-service';
 import { Category } from '@/features/category/types/category.type';
 import { Transaction } from '@/features/transaction/types/transaction.type';
-import { getDailySummary, getDailyTransactions } from '@/features/transaction/utils/transaction.utils';
+import { getDailyTransactions } from '@/features/transaction/utils/transaction.utils';
 import { router } from 'expo-router';
 import { getCalendarDays, getDateKey, getMonthSummary } from '../utils/calendar';
 import { CalendarDay } from './calendar-day';
@@ -18,11 +16,13 @@ import { SummaryRow, TransactionFilter } from './summary-row';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 type CalendarGridProps = {
+    accountId?: string | null;
+    categories: Category[];
     transactions?: Transaction[];
     onSelectDate?: (date: Date) => void;
 };
 
-export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridProps) {
+export function CalendarGrid({ accountId, categories, transactions = [], onSelectDate }: CalendarGridProps) {
     const { theme } = useTheme();
 
     const today = useMemo(() => new Date(), []);
@@ -50,42 +50,6 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
         [transactions, currentMonth],
     );
 
-    const dailySummary = useMemo(
-        () => getDailySummary(transactions),
-        [transactions],
-    );
-
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const fetchCategories = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
-
-            const result = await getCategories(BACKUP_ID);
-            setCategories(result);
-        } catch (err) {
-            console.error('Failed to fetch categories:', err);
-            setError('Không thể tải danh mục.');
-        } finally {
-            setLoading(false);
-        }
-    }, [BACKUP_ID]);
-
-    useEffect(() => {
-        fetchCategories();
-    }, [fetchCategories]);
-
-
-    const todayKey = getDateKey(today);
-
-    const selectedKey = getDateKey(selectedDate);
-
-    const handleSelect = (date: Date) => {
-        setSelectedDate(date);
-        onSelectDate?.(date);
-    };
     const [transactionType, setTransactionType] = useState('income');
     const [transactionFilter, setTransactionFilter] = useState<TransactionFilter>('all');
 
@@ -113,13 +77,13 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
     );
 
     const handleDayPress = (date: Date) => {
-        const dateKey = [
-            date.getFullYear(),
-            String(date.getMonth() + 1).padStart(2, '0'),
-            String(date.getDate()).padStart(2, '0'),
-        ].join('-');
-
-        router.push(`/transaction/${dateKey}`);
+        setSelectedDate(date);
+        onSelectDate?.(date);
+        const dateKey = getDateKey(date);
+        router.push({
+            pathname: '/transaction/[date]',
+            params: { date: dateKey, filter: transactionFilter, ...(accountId ? { accountId } : {}) },
+        });
     };
 
     return (
@@ -178,21 +142,10 @@ export function CalendarGrid({ transactions = [], onSelectDate }: CalendarGridPr
                     <View key={weekIndex} className="flex-row">
                         {week.map((date) => {
                             const dateKey = getDateKey(date);
-                            const summary = dailySummary[dateKey];
 
                             return (
-                                // <CalendarDay
-                                //     key={dateKey}
-                                //     date={date}
-                                //     isCurrentMonth={date.getMonth() === currentMonth.getMonth()}
-                                //     isToday={getDateKey(date) === getDateKey(today)}
-                                //     isSelected={getDateKey(date) === getDateKey(selectedDate)}
-                                //     expense={summary?.expense ?? 0}
-                                //     income={summary?.income ?? 0}
-                                //     onPress={setSelectedDate}
-                                // />
-
                                 <CalendarDay
+                                    key={dateKey}
                                     date={date}
                                     isCurrentMonth={date.getMonth() === currentMonth.getMonth()}
                                     isToday={getDateKey(date) === getDateKey(today)}

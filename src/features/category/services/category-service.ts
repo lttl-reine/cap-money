@@ -1,9 +1,5 @@
-import { isValidIcon } from '@/components/ui/icons';
-import { BACKUP_ID } from '@/config/backup';
-import { db } from '@/services/firebase/config';
-import { normalizeColor } from '@/utils/color';
+import { getBackupCollection } from '@/services/firebase/firestore-paths';
 import {
-    collection,
     deleteDoc,
     doc,
     getDoc,
@@ -13,18 +9,17 @@ import {
 } from 'firebase/firestore';
 import {
     Category,
-    CategoryStyle,
     CreateCategoryData,
     UpdateCategoryData,
 } from '../types/category.type';
 
 // Collection reference
 const getCategoriesRef = (backupId: string) =>
-    collection(db, 'cloud_backups', backupId, 'categories');
+    getBackupCollection(backupId, 'categories');
 
 // Document reference
 const getCategoryRef = (backupId: string, categoryId: string) =>
-    doc(db, 'cloud_backups', backupId, 'categories', categoryId);
+    doc(getCategoriesRef(backupId), categoryId);
 
 // Firestore does not accept `undefined` values, so strip them out
 const removeUndefined = <T extends object>(data: T): T =>
@@ -102,32 +97,4 @@ export const deleteCategory = async (
     categoryId: string,
 ): Promise<void> => {
     await deleteDoc(getCategoryRef(backupId, categoryId));
-};
-
-export const getCategoryStyle = async (
-    categoryId: string,
-): Promise<CategoryStyle | null> => {
-    const categoryRef = doc(
-        db,
-        'cloud_backups',
-        BACKUP_ID,
-        'categories',
-        categoryId,
-    );
-
-    const snapshot = await getDoc(categoryRef);
-
-    if (!snapshot.exists()) {
-        return {
-            icon: 'wallet',
-            color: '#64748B',
-        };
-    }
-
-    const data = snapshot.data();
-
-    return {
-        icon: isValidIcon(data.icon) ? data.icon : 'wallet',
-        color: normalizeColor(data.colorHex ?? '#64748B'),
-    };
 };

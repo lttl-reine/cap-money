@@ -1,3 +1,6 @@
+import { getTotalBalance } from './utils/account.utils';
+import { getDateRange } from '../statistic/utils/statistic-date';
+import { getTransactionSummary, filterTransactions } from '../statistic/utils/statistic-utils';
 import { Button } from '@/components/ui/button';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -35,81 +38,18 @@ const AccountScreen = ({
     onReorderAccounts,
 }: AccountProp) => {
     const { theme } = useTheme();
-    const today = useMemo(() => new Date(), []);
-
-
-    // can i reuse data from calendar screen instead of calculate agian
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
 
     const [currentMonth, setCurrentMonth] = useState(
         () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     );
 
-    const { totalIncome, totalExpense, totalBalance } = useMemo(() => {
-        const startOfMonth = new Date(
-            currentMonth.getFullYear(),
-            currentMonth.getMonth(),
-            1,
-        );
-
-        const startOfNextMonth = new Date(
-            currentMonth.getFullYear(),
-            currentMonth.getMonth() + 1,
-            1,
-        );
-
-        const startOfYear = new Date(currentMonth.getFullYear(), 0, 1);
-
-        const startOfNextYear = new Date(currentMonth.getFullYear() + 1, 0, 1);
-
-        const includedAccountIds = new Set(
-            accounts
-                .filter(account => account.includeInTotal)
-                .map(account => account.id),
-        );
-
-        const filteredTransactions = transactions.filter(transaction => {
-            if (!includedAccountIds.has(transaction.accountId)) return false;
-
-            const date = new Date(transaction.date);
-
-            if (selectedPeriod === 'month') {
-                return date >= startOfMonth && date < startOfNextMonth;
-            }
-
-            if (selectedPeriod === 'year') {
-                return date >= startOfYear && date < startOfNextYear;
-            }
-
-            return true;
-        });
-
-        const totalIncome = filteredTransactions.reduce(
-            (sum, transaction) =>
-                transaction.type === 'INCOME' ? sum + transaction.amount : sum,
-            0,
-        );
-
-        const totalExpense = filteredTransactions.reduce(
-            (sum, transaction) =>
-                transaction.type === 'EXPENSE' ? sum + transaction.amount : sum,
-            0,
-        );
-
-        // Số dư hiện tại: dùng toàn bộ giao dịch, không phụ thuộc kỳ đang chọn.
-        const allIncludedTransactions = transactions.filter(transaction =>
-            includedAccountIds.has(transaction.accountId),
-        );
-
-        const initialBalance = accounts
-            .filter(account => account.includeInTotal)
-            .reduce((sum, account) => sum + account.initialBalance, 0);
-
-        return {
-            totalIncome,
-            totalExpense,
-            totalBalance: initialBalance,
-        };
+    const totalBalance = getTotalBalance(accounts);
+    const { income: totalIncome, expense: totalExpense } = useMemo(() => {
+        const included = new Set(accounts.filter(a => a.includeInTotal).map(a => a.id));
+        const range = getDateRange(selectedPeriod, currentMonth);
+        return getTransactionSummary(filterTransactions(transactions, range)
+            .filter(item => included.has(item.accountId)));
     }, [accounts, transactions, selectedPeriod, currentMonth]);
 
     return (

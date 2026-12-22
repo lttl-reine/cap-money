@@ -1,5 +1,6 @@
+import { RefreshNotice } from '@/components/ui/query-state';
 import { router } from 'expo-router';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -19,12 +20,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryActionMenu, LayoutRect } from './components/category-action-menu';
 import { CategoryRow } from './components/category-row';
 import { CreateCategoryModal } from './components/create-category-modal';
-import {
-    createCategory,
-    deleteCategory,
-    getCategories,
-    updateCategory,
-} from './services/category-service';
+import { useCategories } from './hooks/use-categories';
+import { useCreateCategory } from './hooks/use-create-category';
+import { useUpdateCategory } from './hooks/use-update-category';
+import { useDeleteCategory } from './hooks/use-delete-category';
 import { Category, CategoryType } from './types/category.type';
 
 type CategoryInput = {
@@ -41,9 +40,13 @@ export const CategoryScreen = () => {
     const [transactionType, setTransactionType] =
         useState<CategoryType>('INCOME');
 
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const query = useCategories();
+    const categories = query.data ?? [];
+    const loading = query.isPending;
+    const error = query.isError && !query.data ? 'Không thể tải danh mục.' : null;
+    const create = useCreateCategory();
+    const update = useUpdateCategory();
+    const remove = useDeleteCategory();
 
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState<Category | null>(
@@ -57,28 +60,6 @@ export const CategoryScreen = () => {
         type: 'edit' | 'delete';
         category: Category;
     } | null>(null);
-
-    const backupId = 'dc6ecfe6-ed7c-444c-8d53-b00fe2a77c86';
-
-    // Get categories from Firestore
-    const fetchCategories = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
-
-            const result = await getCategories(backupId);
-            setCategories(result);
-        } catch (err) {
-            console.error('Failed to fetch categories:', err);
-            setError('Không thể tải danh mục.');
-        } finally {
-            setLoading(false);
-        }
-    }, [backupId]);
-
-    useEffect(() => {
-        fetchCategories();
-    }, [fetchCategories]);
 
     // Filter categories by transaction type
     const filteredCategories = categories.filter(
@@ -144,8 +125,7 @@ export const CategoryScreen = () => {
             0,
         );
 
-        await createCategory(backupId, { ...data, order: maxOrder + 1, budget: 0 });
-        await fetchCategories();
+        await create.mutateAsync({ ...data, order: maxOrder + 1, budget: 0 });
     };
 
     // Update category
@@ -153,15 +133,13 @@ export const CategoryScreen = () => {
         categoryId: string,
         data: CategoryInput,
     ) => {
-        await updateCategory(backupId, categoryId, data);
-        await fetchCategories();
+        await update.mutateAsync({ id: categoryId, changes: data });
     };
 
     // Delete category
     const executeDeleteCategory = async (categoryId: string) => {
         try {
-            await deleteCategory(backupId, categoryId);
-            await fetchCategories();
+            await remove.mutateAsync(categoryId);
         } catch (err) {
             console.error('Failed to delete category:', err);
             if (Platform.OS === 'web') {
@@ -232,6 +210,7 @@ export const CategoryScreen = () => {
                     className="w-full"
                 />
 
+                {query.data && <RefreshNotice queries={[query]} />}
                 {/* Category title */}
                 <Text
                     style={{ color: theme.textMuted }}
@@ -254,7 +233,7 @@ export const CategoryScreen = () => {
                             <Text style={{ color: theme.danger }}>{error}</Text>
 
                             <Text
-                                onPress={fetchCategories}
+                                onPress={() => void query.refetch()}
                                 style={{ color: theme.primary }}
                                 className="font-semibold"
                             >
@@ -286,6 +265,7 @@ export const CategoryScreen = () => {
 
             {/* Create / edit category modal */}
             <CreateCategoryModal
+                key={isModalVisible ? selectedCategory?.id ?? "new" : "closed"}
                 visible={isModalVisible}
                 category={selectedCategory}
                 onClose={handleCloseModal}

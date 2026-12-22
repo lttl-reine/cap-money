@@ -1,5 +1,5 @@
 import { Chip } from "@/components/ui/chip";
-import { IconName } from "@/components/ui/icons";
+import { IconName, isValidIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useTheme } from "@/theme/theme-provider";
 import { router } from "expo-router";
@@ -14,7 +14,7 @@ import { Transaction } from "../transaction/types/transaction.type";
 import { FinancialOverviewCard } from "./components/financial-overview-card";
 import { PercentageLabel } from "./components/percentage-label";
 import { getDateRange } from "./utils/statistic-date";
-import { getCategoryStatistics, getTransactionSummary } from "./utils/statistic-utils";
+import { filterTransactions, getCategoryStatistics, getTransactionSummary } from "./utils/statistic-utils";
 const navOptions = [
     { label: 'Tháng', value: 'month' },
     { label: 'Năm', value: 'year' },
@@ -38,46 +38,15 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
         new Date(today.getFullYear(), today.getMonth(), 1),
     );
 
-    const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
-    console.log('StatisticScreen categories:', categories.length);
-    // Lọc theo Account
-    const accountTransactions = useMemo(() => {
-        if (!selectedAccountId) {
-            return transactions;
-        }
+    const [choice, setSelectedAccountId] = useState<string | null>(null);
+    const selectedAccountId = accounts.some(account => account.id === choice) ? choice : null;
+    const range = useMemo(() => getDateRange(selectedPeriod, currentMonth, today),
+        [selectedPeriod, currentMonth, today]);
+    const filteredTransactions = useMemo(
+        () => filterTransactions(transactions, range, selectedAccountId),
+        [transactions, range, selectedAccountId],
+    );
 
-        return transactions.filter(
-            transaction =>
-                transaction.accountId === selectedAccountId,
-        );
-    }, [transactions, selectedAccountId]);
-
-    // Lọc theo thời gian
-    const filteredTransactions = useMemo(() => {
-        const range = getDateRange(
-            selectedPeriod,
-            currentMonth,
-            today,
-        );
-
-        if (!range) {
-            return accountTransactions;
-        }
-
-        return accountTransactions.filter(transaction => {
-            return (
-                transaction.date >= range.start &&
-                transaction.date < range.end
-            );
-        });
-    }, [
-        accountTransactions,
-        selectedPeriod,
-        currentMonth,
-        today,
-    ]);
-
-    // Tổng Income / Expense / Balance
     const summary = useMemo(
         () => getTransactionSummary(filteredTransactions),
         [filteredTransactions],
@@ -106,7 +75,11 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
     const handleCategoryPress = (statisticId: string) => {
         router.push({
             pathname: '/statistic/[id]',
-            params: { id: statisticId }
+            params: {
+                id: statisticId,
+                ...(selectedAccountId ? { accountId: selectedAccountId } : {}),
+                ...(range ? { start: String(range.start), end: String(range.end) } : {}),
+            }
         });
     };
 
@@ -201,7 +174,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                 <PercentageLabel
                     key={item.id}
                     id={item.id}
-                    icon={item.icon as IconName}
+                    icon={item.icon && isValidIcon(item.icon) ? item.icon : 'wallet'}
                     color={item.colorHex}
                     label={item.name}
                     value={item.amount}

@@ -1,4 +1,4 @@
-import { Transaction } from "@/features/transaction/types/transaction.type";
+import type { Transaction } from "@/features/transaction/types/transaction.type";
 
 
 export function getCalendarDays(year: number, month: number) {
@@ -55,7 +55,7 @@ export function getMonthSummary(
 
         if (t.type === 'EXPENSE') {
             expense += t.amount;
-        } else {
+        } else if (t.type === 'INCOME') {
             income += t.amount;
         }
     }
