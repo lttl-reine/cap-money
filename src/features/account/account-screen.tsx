@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { getTotalBalance } from './utils/account.utils';
 import { getDateRange } from '../statistic/utils/statistic-date';
 import { getTransactionSummary, filterTransactions } from '../statistic/utils/statistic-utils';
@@ -120,6 +121,7 @@ const AccountScreen = ({
                         <View className="flex-1">
                             <Button
                                 title="Chuyển tiền"
+                                onPress={() => router.push('/account/transfer')}
                                 leftIcon="arrowLeftRight"
                                 variant="secondary"
                             />
