@@ -106,7 +106,7 @@ export const deleteCategory = async (
 
 export const getCategoryStyle = async (
     categoryId: string,
-): Promise<CategoryStyle> => {
+): Promise<CategoryStyle | null> => {
     const categoryRef = doc(
         db,
         'cloud_backups',

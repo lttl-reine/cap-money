@@ -22,14 +22,22 @@ export const useCategoryStyles = (categoryIds: string[]) => {
             const results = await Promise.all(
                 missingIds.map(async id => {
                     try {
-                        return [id, await getCategoryStyle(id)] as const;
+                        const style = await getCategoryStyle(id);
+
+                        return [
+                            id,
+                            style ?? {
+                                icon: 'wallet',
+                                color: '#64748B',
+                            },
+                        ] as const;
                     } catch (error) {
                         console.error(error);
 
                         return [
                             id,
                             {
-                                icon: 'wallet' as const,
+                                icon: 'wallet',
                                 color: '#64748B',
                             },
                         ] as const;

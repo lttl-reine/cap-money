@@ -1,7 +1,9 @@
+import { isValidIcon } from "@/components/ui/icons"
 import { db } from "@/services/firebase/config"
 import { getBackupCollection } from "@/services/firebase/firestore-paths"
+import { normalizeColor } from "@/utils/color"
 import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
-import { Account, CreateAccountData, UpdateAccountData } from "../types/account.type"
+import { Account, AccountStyle, CreateAccountData, UpdateAccountData } from "../types/account.type"
 
 // Collection refrence
 const getAccountsRef = (backupId: string) => {
@@ -108,4 +110,30 @@ export const updateAccountOrder = async (
     });
 
     await batch.commit();
+};
+
+
+export const getAccountStyle = async (
+    backupId: string,
+    accountId: string,
+): Promise<AccountStyle | null> => {
+    const accountRef = doc(
+        db,
+        'cloud_backups',
+        backupId,
+        'accounts',
+        accountId,
+    );
+
+    const snapshot = await getDoc(accountRef);
+
+    if (!snapshot.exists()) return null;
+
+    const data = snapshot.data();
+
+    return {
+        icon: isValidIcon(data.icon) ? data.icon : 'wallet',
+        color: normalizeColor(data.colorHex ?? '#64748B'),
+        name: data.name,
+    };
 };

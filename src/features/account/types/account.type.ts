@@ -1,3 +1,5 @@
+import { IconName } from "@/components/ui/icons";
+
 export type Account = {
     id: string;
     name: string;
@@ -19,3 +21,9 @@ export type Account = {
 
 export type CreateAccountData = Omit<Account, 'id'>;
 export type UpdateAccountData = Partial<CreateAccountData>;
+
+export type AccountStyle = {
+    icon: IconName;
+    color: string;
+    name: string;
+};

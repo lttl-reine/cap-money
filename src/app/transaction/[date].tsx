@@ -76,6 +76,13 @@ const DailyTransactionScreen = () => {
         0,
     );
 
+    const handleTransactionPress = (transactionId: string) => {
+        router.push({
+            pathname: '/transaction/detail/[id]',
+            params: { id: transactionId },
+        });
+    };
+
     return (
         <ScrollView
             className="flex-1 pt-12"
@@ -131,7 +138,8 @@ const DailyTransactionScreen = () => {
                             : undefined;
 
                         return (
-                            <View
+                            <Pressable
+                                onPress={() => handleTransactionPress(item.id)}
                                 className="flex-1 aspect-square items-center justify-between p-2 mb-3 rounded-xl"
                                 style={{ backgroundColor: hexToAlpha(style?.color, "66") }}
                             >
@@ -152,7 +160,7 @@ const DailyTransactionScreen = () => {
                                     {item.type === 'INCOME' ? '+' : '-'}
                                     {formatCurrency(item.amount)}
                                 </Text>
-                            </View>
+                            </Pressable>
                         );
                     }}
                 />
