@@ -1,6 +1,6 @@
 import { db } from "@/services/firebase/config"
 import { getBackupCollection } from "@/services/firebase/firestore-paths"
-import { addDoc, deleteDoc, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
+import { deleteDoc, doc, getDoc, getDocs, updateDoc, writeBatch } from "firebase/firestore"
 import { Account, CreateAccountData, UpdateAccountData } from "../types/account.type"
 
 // Collection refrence
@@ -46,7 +46,18 @@ export const createAccount = async (
     backupId: string,
     data: CreateAccountData,
 ): Promise<string> => {
-    const docRef = await addDoc(getAccountsRef(backupId), data);
+    if (!Number.isSafeInteger(data.initialBalance)) throw new Error('Invalid opening balance');
+    const accounts = getAccountsRef(backupId);
+    const docRef = doc(accounts);
+    const batch = writeBatch(db);
+    if (data.isDefault) {
+        const snapshot = await getDocs(accounts);
+        for (const item of snapshot.docs) {
+            if (item.data().isDefault) batch.update(item.ref, { isDefault: false });
+        }
+    }
+    batch.set(docRef, data);
+    await batch.commit();
 
     return docRef.id;
 };

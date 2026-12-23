@@ -10,7 +10,8 @@ import { useTheme } from '@/theme/theme-provider';
 import { normalizeColor } from '@/utils/color';
 import { useAccounts } from './hooks/use-accounts';
 import { useUpdateAccount } from './hooks/use-update-account';
-import type { Account, UpdateAccountData } from './types/account.type';
+import { useCreateAccount } from './hooks/use-create-account';
+import type { CreateAccountData, UpdateAccountData } from './types/account.type';
 import { parseOpeningBalance } from './utils/opening-balance';
 
 const icons = ['wallet', 'creditCard', 'bank', 'briefcase', 'home', 'cart',
@@ -34,7 +35,7 @@ export default function EditAccountScreen({ id }: { id: string }) {
     return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <RefreshNotice queries={query.data ? [query] : []} />
-            {account ? <AccountForm account={account} /> : <>
+            {account ? <AccountForm id={account.id} account={account} /> : <>
                 <Pressable className="p-4" accessibilityLabel="Close" onPress={close}>
                     <AppIcon name="x" color={theme.text} />
                 </Pressable>
@@ -45,7 +46,22 @@ export default function EditAccountScreen({ id }: { id: string }) {
     );
 }
 
-function AccountForm({ account }: { account: Account }) {
+const newAccount: CreateAccountData = {
+    name: '', currencyCode: 'VND', icon: 'wallet', colorHex: '#2196F3',
+    initialBalance: 0, includeInTotal: true, isDefault: false,
+    isCreditCard: false, isSavings: false, creditLimit: 0, statementDay: 0, dueDay: 0,
+};
+
+export function CreateAccountScreen() {
+    const { theme } = useTheme();
+    return (
+        <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
+            <AccountForm account={newAccount} />
+        </SafeAreaView>
+    );
+}
+
+function AccountForm({ account, id }: { account: CreateAccountData; id?: string }) {
     const { theme } = useTheme();
     const [original] = useState(account);
     const [draft, setDraft] = useState(account);
@@ -53,7 +69,9 @@ function AccountForm({ account }: { account: Account }) {
     const [editing, setEditing] = useState(false);
     const [error, setError] = useState('');
     const saving = useRef(false);
-    const update = useUpdateAccount(account.id);
+    const update = useUpdateAccount(id ?? '');
+    const create = useCreateAccount();
+    const pending = id ? update.isPending : create.isPending;
     const unchanged = balance === String(original.initialBalance);
     const amount = unchanged ? original.initialBalance : parseOpeningBalance(balance);
     const currency = account.currencyCode || 'VND';
@@ -81,7 +99,8 @@ function AccountForm({ account }: { account: Account }) {
         saving.current = true;
         setError('');
         try {
-            await update.mutateAsync(changes);
+            if (id) await update.mutateAsync(changes);
+            else await create.mutateAsync({ ...newAccount, ...changes });
             close();
         } catch {
             saving.current = false;
@@ -94,18 +113,18 @@ function AccountForm({ account }: { account: Account }) {
     return (
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View className="flex-row items-center px-4 py-2 gap-4" style={{ backgroundColor: theme.surface }}>
-                <Pressable accessibilityLabel="Close" disabled={update.isPending} hitSlop={10} onPress={close}>
+                <Pressable accessibilityLabel="Close" disabled={pending} hitSlop={10} onPress={close}>
                     <AppIcon name="x" size={24} color={theme.text} />
                 </Pressable>
-                <Text className="flex-1 text-xl font-semibold" style={{ color: theme.text }}>Edit Account</Text>
-                <Pressable accessibilityRole="button" className="py-3" disabled={update.isPending} onPress={save}>
-                    {update.isPending ? <ActivityIndicator color={theme.primary} /> :
-                        <Text className="font-bold" style={{ color: theme.primary }}>Save</Text>}
+                <Text className="flex-1 text-xl font-semibold" style={{ color: theme.text }}>{id ? 'Edit Account' : 'Create Account'}</Text>
+                <Pressable accessibilityRole="button" className="py-3" disabled={pending} onPress={save}>
+                    {pending ? <ActivityIndicator color={theme.primary} /> :
+                        <Text className="font-bold" style={{ color: theme.primary }}>{id ? 'Save' : 'Create'}</Text>}
                 </Pressable>
             </View>
             {!!error && <Text accessibilityRole="alert" className="px-4 pt-3" style={{ color: theme.danger }}>{error}</Text>}
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pt-6 pb-10"
-                pointerEvents={update.isPending ? 'none' : 'auto'}>
+                pointerEvents={pending ? 'none' : 'auto'}>
                 <View>
                     <TextInput accessibilityLabel="Account Name" value={draft.name}
                         onChangeText={name => setDraft({ ...draft, name })}

@@ -99,6 +99,7 @@ const AccountScreen = ({
                         <View className="flex-1">
                             <Button
                                 title="Tài khoản"
+                                onPress={() => router.push('/account/create')}
                                 leftIcon="plus"
                                 variant="primary"
                             />
