@@ -1,3 +1,4 @@
+import { PinnedBudgets } from '@/features/budget/components/pinned-budgets';
 import type { Category } from '@/features/category/types/category.type';
 import { Chip } from '@/components/ui/chip';
 import { useTheme } from '@/theme/theme-provider';
@@ -55,6 +56,8 @@ const CalendarScreen = ({ categories, transactions, accounts, isLoading }: Calen
                 <CalendarHeader />
                 <StatusBadges todayExpense={todayExpense} streak={streak} />
                 <BalanceCard totalBalance={totalBalance} bankBalance={bank?.initialBalance} />
+
+                <PinnedBudgets transactions={transactions} categories={categories} />
 
                 {/* Account chips */}
                 <ScrollView

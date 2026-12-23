@@ -44,6 +44,7 @@ const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetPr
                         return (
                             <BudgetRow
                                 key={item.id}
+                                budget={item}
                                 onPress={() => router.push({ pathname: '/budget/[id]', params: { id: item.id } })}
                                 amount={item.amount}
                                 carry={getBudgetCarry(item, transactions, categories)}

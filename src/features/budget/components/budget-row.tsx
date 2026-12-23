@@ -1,3 +1,4 @@
+import { BudgetPin } from './budget-pin';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { useTheme } from '@/theme/theme-provider';
@@ -5,9 +6,10 @@ import { hexToAlpha } from '@/utils/color';
 import { formatCurrency } from '@/utils/format-currency';
 import { Pressable, Text, View } from 'react-native';
 
-import type { BudgetFrequency } from '../types/budget.type';
+import type { Budget, BudgetFrequency } from '../types/budget.type';
 
 type BudgetRowProp = {
+    budget: Budget;
     onPress: () => void;
     amount: number;
     carry?: number;
@@ -20,6 +22,7 @@ type BudgetRowProp = {
 };
 
 export const BudgetRow = ({
+    budget,
     onPress,
     amount,
     carry = 0,
@@ -52,7 +55,7 @@ export const BudgetRow = ({
         : color;
 
     return (
-        <Pressable accessibilityRole="button" onPress={onPress}
+        <Pressable accessible={false} onPress={onPress}
             className="rounded-2xl p-4 gap-4"
             style={{ backgroundColor: theme.backgroundHigh }}
         >
@@ -92,7 +95,7 @@ export const BudgetRow = ({
 
                 {/* Actions */}
                 <View className="flex-row items-center gap-3">
-                    <AppIcon name="pin" color={theme.textMuted} size={18} />
+                    <BudgetPin budget={budget} />
                     <AppIcon name="trash" color={theme.textMuted} size={18} />
                     <AppIcon name="chevRight" color={theme.textMuted} size={20} />
                 </View>
