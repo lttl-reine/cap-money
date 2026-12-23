@@ -1,9 +1,11 @@
+import { useAvatar } from "@/features/profile/use-avatar";
 import { Avatar } from "@/components/ui/avatar";
 import { useTheme } from "@/theme/theme-provider";
 import { Text, View } from "react-native";
 
 
 const CalendarHeader = () => {
+    const { data: avatar } = useAvatar();
     const now = new Date();
     const hours = now.getHours();
     const { theme } = useTheme()
@@ -21,7 +23,7 @@ const CalendarHeader = () => {
                     className='text-2xl font-semibold'>
                     Linh Lê</Text>
             </View>
-            <Avatar />
+            <Avatar uri={avatar} />
         </View >
     );
 }

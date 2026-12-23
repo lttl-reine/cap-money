@@ -2,7 +2,9 @@
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Avatar } from '@/components/ui/avatar';
+import { useAvatar, useChangeAvatar } from './use-avatar';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { ProfileItem } from './components/profile-item';
 
 // Section component
@@ -36,6 +38,9 @@ function ProfileSection({ title, children }: ProfileSectionProps) {
 export default function ProfileScreen() {
     const { theme } = useTheme();
 
+    const { data: avatar } = useAvatar();
+    const change = useChangeAvatar();
+
     const handleItemPress = (key: string) => {
 
         // TODO: Navigate to the corresponding screen
@@ -54,7 +59,8 @@ export default function ProfileScreen() {
                 style={{ backgroundColor: theme.surface }}
             >
                 {/* Avatar */}
-                <View className="relative">
+                <Pressable className="relative" accessibilityRole="button" accessibilityLabel="Change profile photo"
+                    disabled={change.isPending} onPress={() => change.mutate()}>
                     <View
                         className="w-28 h-28 rounded-full items-center justify-center border-4"
                         style={{
@@ -62,26 +68,20 @@ export default function ProfileScreen() {
                             backgroundColor: theme.primarySoft,
                         }}
                     >
-                        <AppIcon
-                            name="user"
-                            size={48}
-                            color={theme.primary}
-                        />
+                        {avatar ? <Avatar uri={avatar} size={104} /> :
+                            <AppIcon name="user" size={48} color={theme.primary} />}
                     </View>
-
-                    {/* Edit avatar */}
-                    <Pressable
-                        onPress={() => handleItemPress('edit-avatar')}
-                        className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
-                        style={{ backgroundColor: theme.primary }}
-                    >
-                        <AppIcon
-                            name="pencil"
-                            size={15}
-                            color="#FFFFFF"
-                        />
-                    </Pressable>
-                </View>
+                    <View className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
+                        style={{ backgroundColor: theme.primary }}>
+                        {change.isPending ? <ActivityIndicator size="small" color={theme.primaryForeground} /> :
+                            <AppIcon name="pencil" size={15} color={theme.primaryForeground} />}
+                    </View>
+                </Pressable>
+                {change.isError && (
+                    <Text accessibilityRole="alert" style={{ color: theme.danger }}>
+                        Could not save your photo. Tap the avatar to try again.
+                    </Text>
+                )}
 
                 {/* Name */}
                 <Text
