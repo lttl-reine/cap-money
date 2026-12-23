@@ -42,11 +42,11 @@ export const SummaryRow = ({
                 }}
                 className="flex-row items-center gap-2 rounded-2xl py-2 px-4"
             >
-                <IconButton name="upRight" variant="danger" size="sm" />
-                <View>
+                <View pointerEvents="none"><IconButton name="upRight" variant="danger" size="sm" /></View>
+                <View className="flex-1">
                     <Text
                         style={{ color: theme.text }}
-                        className="text-md font-bold"
+                        numberOfLines={1} adjustsFontSizeToFit className="text-md font-bold"
                     >
                         {formatCurrency(expense)}
                     </Text>
@@ -70,13 +70,13 @@ export const SummaryRow = ({
                     borderWidth: isIncomeActive ? 2 : 1,
                     opacity: isExpenseActive ? 0.5 : 1,
                 }}
-                className="flex-row items-center gap-2 rounded-2xl py-2 px-6"
+                className="flex-row items-center gap-2 rounded-2xl py-2 px-4"
             >
-                <IconButton name="downLeft" variant="success" size="sm" />
-                <View>
+                <View pointerEvents="none"><IconButton name="downLeft" variant="success" size="sm" /></View>
+                <View className="flex-1">
                     <Text
                         style={{ color: theme.text }}
-                        className="text-md font-bold"
+                        numberOfLines={1} adjustsFontSizeToFit className="text-md font-bold"
                     >
                         {formatCurrency(income)}
                     </Text>

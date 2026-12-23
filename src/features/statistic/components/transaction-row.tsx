@@ -7,22 +7,23 @@ type TransactionProp = {
     name: string,
     icon?: IconName,
     date?: string,
+    income?: boolean,
     image?: boolean,
     amount?: number
 }
 
 export const TransactionRow = (
-    { name, icon, date, image, amount = 0 }: TransactionProp
+    { name, icon, date, image, income, amount = 0 }: TransactionProp
 ) => {
     const { theme } = useTheme();
     return (
         <View className='flex-row justify-between items-center mt-4 gap-2'>
             <View className='flex-1 flex-row gap-2'>
                 <View
-                    style={{ backgroundColor: theme.dangerSoft }}
+                    style={{ backgroundColor: income ? theme.successSoft : theme.dangerSoft }}
                     className="w-12 h-12 rounded-full items-center justify-center"
                 >
-                    <AppIcon name={icon ?? 'wallet'} size={22} color={theme.danger} />
+                    <AppIcon name={icon ?? 'wallet'} size={22} color={income ? theme.success : theme.danger} />
                 </View>
                 <View
                     className='flex-1'>
@@ -51,7 +52,7 @@ export const TransactionRow = (
             <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ color: theme.danger }}
+                style={{ color: income ? theme.success : theme.danger }}
                 className="text-xl font-bold"
             >
                 {formatCurrency(amount)}

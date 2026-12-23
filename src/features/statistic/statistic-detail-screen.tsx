@@ -11,12 +11,13 @@ import { TransactionRow } from './components/transaction-row';
 import { filterTransactions, getCategoryStatistics } from './utils/statistic-utils';
 
 type Props = {
+    type: 'INCOME' | 'EXPENSE';
     id: string;
     accountId?: string;
     range: { start: number; end: number } | null;
 };
 
-export default function StatisticDetailScreen({ id, accountId, range }: Props) {
+export default function StatisticDetailScreen({ id, accountId, range, type }: Props) {
     const { theme } = useTheme();
     const transactions = useTransactions();
     const categories = useCategories();
@@ -24,7 +25,7 @@ export default function StatisticDetailScreen({ id, accountId, range }: Props) {
         return <QueryState queries={[transactions, categories]} />;
     }
     const filtered = filterTransactions(transactions.data, range, accountId);
-    const group = getCategoryStatistics(filtered, categories.data).find(item => item.id === id);
+    const group = getCategoryStatistics(filtered, categories.data, type).find(item => item.id === id);
     const rows = [...(group?.transactions ?? [])].sort((a, b) => b.date - a.date);
     const photos = rows.filter(item => item.photoPath);
     const icon = group?.icon && isValidIcon(group.icon) ? group.icon : 'wallet';
@@ -46,10 +47,10 @@ export default function StatisticDetailScreen({ id, accountId, range }: Props) {
                             <View className="items-center gap-3 py-6">
                                 <AppIcon name={icon} size={36} color={group.colorHex} />
                                 <Text className="text-xl font-bold" style={{ color: theme.text }}>{group.name}</Text>
-                                <Text className="text-3xl font-bold" style={{ color: theme.danger }}>
+                                <Text className="text-3xl font-bold" style={{ color: type === 'INCOME' ? theme.success : theme.danger }}>
                                     {formatCurrency(group.amount)}
                                 </Text>
-                                <Text style={{ color: theme.textMuted }}>{group.percentage}% of expenses</Text>
+                                <Text style={{ color: theme.textMuted }}>{group.percentage}% of {type === 'INCOME' ? 'income' : 'expenses'}</Text>
                             </View>
                             {photos.length > 0 && <>
                                 <Text className="font-bold" style={{ color: theme.text }}>Photos</Text>
@@ -68,7 +69,7 @@ export default function StatisticDetailScreen({ id, accountId, range }: Props) {
                 ListEmptyComponent={<Text className="mt-6" style={{ color: theme.text }}>Không có giao dịch</Text>}
                 renderItem={({ item }) => (
                     <Pressable onPress={() => open(item.id)}>
-                        <TransactionRow name={item.note || group?.name || item.category} icon={icon}
+                        <TransactionRow income={type === 'INCOME'} name={item.note || group?.name || item.category} icon={icon}
                             image={!!item.photoPath} amount={item.amount}
                             date={new Date(item.date).toLocaleDateString('en-GB')} />
                     </Pressable>

@@ -33,6 +33,8 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
     const { theme } = useTheme();
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
 
+    const [metric, setMetric] = useState<'expense' | 'income'>('expense');
+    const type = metric === 'income' ? 'INCOME' : 'EXPENSE';
     const today = useMemo(() => new Date(), []);
     const [currentMonth, setCurrentMonth] = useState(
         new Date(today.getFullYear(), today.getMonth(), 1),
@@ -52,13 +54,9 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
         [filteredTransactions],
     );
 
-    // Tổng Expense theo Category
     const categoryStatistics = useMemo(
-        () => getCategoryStatistics(
-            filteredTransactions,
-            categories,
-        ),
-        [filteredTransactions, categories],
+        () => getCategoryStatistics(filteredTransactions, categories, type),
+        [filteredTransactions, categories, type],
     );
 
     const pieData = useMemo(
@@ -77,6 +75,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
             pathname: '/statistic/[id]',
             params: {
                 id: statisticId,
+                type,
                 ...(selectedAccountId ? { accountId: selectedAccountId } : {}),
                 ...(range ? { start: String(range.start), end: String(range.end) } : {}),
             }
@@ -100,7 +99,9 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                 className="mt-16 mb-4"
             />
 
-            <MonthNavigator month={currentMonth} onChange={setCurrentMonth} />
+            {selectedPeriod !== 'all' && (
+                <MonthNavigator month={currentMonth} period={selectedPeriod} onChange={setCurrentMonth} />
+            )}
             {/* Account chips */}
             <ScrollView
                 horizontal
@@ -131,6 +132,8 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
             </ScrollView>
             <View>
                 <SummaryRow
+                    selected={metric}
+                    onSelect={next => { if (next !== 'all') setMetric(next); }}
                     expense={summary.expense}
                     income={summary.income}
                 />            </View>
@@ -141,34 +144,33 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                     balance={summary.balance}
                 />            </View>
             <View style={{ backgroundColor: theme.background, padding: 20, alignItems: 'center' }}>
-                <PieChart
-                    data={pieData}
-                    donut
-                    radius={120}
-                    innerRadius={80}
-                    innerCircleColor={theme.background}
-                    strokeWidth={6}
-                    strokeColor={theme.background}
-                    centerLabelComponent={() => (
-                        <View className="items-center justify-center">
-                            <Text
-                                className="text-sm"
-                                style={{ color: theme.textMuted }}
-                            >
-                                Expense
-                            </Text>
-
-                            <Text
-                                className="text-lg font-bold"
-                                style={{ color: theme.danger }}
-                            >
-                                {summary.expense.toLocaleString('vi-VN')}
-                            </Text>
-                        </View>
-                    )}
-                />
-
-
+                {pieData.length && summary[metric] > 0 ? (
+                    <PieChart
+                        key={JSON.stringify([metric, selectedPeriod, range, selectedAccountId])}
+                        data={pieData}
+                        donut
+                        radius={120}
+                        innerRadius={80}
+                        innerCircleColor={theme.background}
+                        strokeWidth={6}
+                        strokeColor={theme.background}
+                        centerLabelComponent={() => (
+                            <View className="items-center justify-center" style={{ width: 140 }}>
+                                <Text style={{ color: theme.textMuted }}>
+                                    {metric === 'income' ? 'Income' : 'Expense'}
+                                </Text>
+                                <Text numberOfLines={1} adjustsFontSizeToFit className="text-lg font-bold"
+                                    style={{ color: metric === 'income' ? theme.success : theme.danger }}>
+                                    {summary[metric].toLocaleString('vi-VN')}
+                                </Text>
+                            </View>
+                        )}
+                    />
+                ) : (
+                    <Text className="py-8" style={{ color: theme.textMuted }}>
+                        {metric === 'income' ? 'Không có khoản thu' : 'Không có khoản chi'}
+                    </Text>
+                )}
             </View>
             {categoryStatistics.map(item => (
                 <PercentageLabel

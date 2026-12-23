@@ -4,25 +4,25 @@ import { Pressable, Text, View } from 'react-native';
 
 type MonthNavigatorProps = {
     month: Date;
+    period?: 'month' | 'year';
     onChange: (month: Date) => void;
     className?: string;
 };
 
 export const MonthNavigator = ({
-    month, onChange, className }: MonthNavigatorProps
+    month, onChange, period = 'month' }: MonthNavigatorProps
 ) => {
     const { theme } = useTheme();
-
-
-
+    const yearly = period === 'year';
     const changeMonth = (delta: number) =>
-        onChange(new Date(month.getFullYear(), month.getMonth() + delta, 1));
+        onChange(new Date(month.getFullYear(), month.getMonth() + delta * (yearly ? 12 : 1), 1));
+    const monthTitle = yearly
+        ? String(month.getFullYear())
+        : `Tháng ${month.getMonth() + 1} ${month.getFullYear()}`;
 
-
-    const monthTitle = `Tháng ${month.getMonth() + 1} ${month.getFullYear()}`
     return (
         <View className='flex-row items-center justify-between'>
-            <Pressable onPress={() => changeMonth(-1)}>
+            <Pressable hitSlop={10} onPress={() => changeMonth(-1)}>
                 <AppIcon name="chevLeft" />
             </Pressable>
 
@@ -30,7 +30,7 @@ export const MonthNavigator = ({
                 {monthTitle}
             </Text>
 
-            <Pressable onPress={() => changeMonth(1)}>
+            <Pressable hitSlop={10} onPress={() => changeMonth(1)}>
                 <AppIcon name="chevRight" />
             </Pressable>
         </View>

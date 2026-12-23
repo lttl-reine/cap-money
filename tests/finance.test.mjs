@@ -74,3 +74,18 @@ test('opening balance accepts zero and signed VND and rejects invalid amounts', 
         assert.equal(parseOpeningBalance(input), null);
     }
 });
+
+test('chart switches periods, accounts and income/expense without mixing category percentages', () => {
+    const data = [...rows, { ...expense, type: 'INCOME', amount: 20, customCategoryId: 'bonus' }];
+    const chart = (period, date, account, type) => getCategoryStatistics(
+        filterTransactions(data, getDateRange(period, date), account), [], type,
+    ).map(group => [group.amount, group.percentage]);
+    assert.deepEqual(chart('month', day, null, 'EXPENSE'), [[33, 100]]);
+    assert.deepEqual(chart('month', day, 'a', 'EXPENSE'), [[25, 100]]);
+    assert.deepEqual(chart('month', day, 'b', 'INCOME'), []);
+    assert.deepEqual(chart('month', day, 'a', 'INCOME'), [[20, 100]]);
+    assert.deepEqual(chart('month', new Date(2026, 9, 1), 'a', 'INCOME'), [[60, 100]]);
+    assert.deepEqual(chart('year', day, 'a', 'INCOME'), [[60, 75], [20, 25]]);
+    assert.deepEqual(chart('year', new Date(2027, 0, 1), null, 'EXPENSE'), [[5, 100]]);
+    assert.deepEqual(chart('all', day, null, 'EXPENSE'), [[38, 100]]);
+});

@@ -47,17 +47,18 @@ export function getTransactionSummary(
 export function getCategoryStatistics(
     transactions: Transaction[],
     categories: Category[],
+    type: Transaction['type'] = 'EXPENSE',
 ): CategoryStatistic[] {
     const categoryMap = new Map<string, CategoryStatistic>();
     for (const transaction of transactions) {
-        if (transaction.type !== 'EXPENSE') {
+        if (transaction.type !== type) {
             continue;
         }
 
         const categoryId = transaction.customCategoryId ?? transaction.category;
         const category = categories.find(item => item.id === categoryId)
             ?? (transaction.customCategoryId == null
-                ? categories.find(item => item.name === transaction.category)
+                ? categories.find(item => item.name === transaction.category && item.type === type)
                 : undefined);
         const id = category?.id ?? categoryId;
         const name = category?.name ?? transaction.category;
@@ -82,15 +83,15 @@ export function getCategoryStatistics(
 
     const result = Array.from(categoryMap.values());
 
-    const totalExpense = result.reduce(
+    const categoryTotal = result.reduce(
         (sum, item) => sum + item.amount,
         0,
     );
 
     for (const item of result) {
         item.percentage =
-            totalExpense > 0
-                ? Number(((item.amount / totalExpense) * 100).toFixed(2))
+            categoryTotal > 0
+                ? Number(((item.amount / categoryTotal) * 100).toFixed(2))
                 : 0;
     }
 
