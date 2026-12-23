@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
@@ -22,6 +23,7 @@ type Props = {
 export default function StatisticDetailScreen({ id, accountId, range, type }: Props) {
     const { t } = useLanguage();
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
     const transactions = useTransactions();
     const categories = useCategories();
     const refreshControl = usePullToRefresh(transactions, categories);
@@ -41,7 +43,8 @@ export default function StatisticDetailScreen({ id, accountId, range, type }: Pr
             <RefreshNotice queries={[transactions, categories]} />
             <FlatList alwaysBounceVertical refreshControl={refreshControl}
                 style={{ backgroundColor: theme.background }}
-                contentContainerClassName="px-4 pb-8 pt-12"
+                contentContainerClassName="px-4 pt-12"
+                contentContainerStyle={{ paddingBottom: 32 + insets.bottom }}
                 data={rows}
                 keyExtractor={item => item.id}
                 ListHeaderComponent={

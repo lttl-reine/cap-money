@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Message } from '@/messages';
 import { useLanguage } from '@/language';
 import { AppIcon, IconName } from '@/components/ui/icons';
@@ -21,6 +22,7 @@ const TAB_ITEMS: TabItem[] = [
 export default function TabLayout() {
     const { t } = useLanguage();
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
 
     return (
         <Tabs
@@ -31,9 +33,9 @@ export default function TabLayout() {
                 tabBarStyle: {
                     backgroundColor: theme.surface,
                     borderTopColor: theme.surfaceStrong,
-                    height: 65,
+                    height: 65 + insets.bottom,
                     paddingTop: 8,
-                    paddingBottom: 8,
+                    paddingBottom: 8 + insets.bottom,
                 },
                 tabBarLabelStyle: {
                     fontSize: 11,

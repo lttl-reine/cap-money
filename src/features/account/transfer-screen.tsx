@@ -169,7 +169,7 @@ export default function TransferScreen() {
                 </KeyboardAvoidingView>}
             <Modal visible={!!picker} animationType="fade" transparent onRequestClose={() => setPicker(null)}>
                 <Pressable accessibilityLabel={t("Dismiss")} onPress={() => setPicker(null)} className="absolute inset-0 bg-black/50" />
-                <View className="mt-auto max-h-[75%] rounded-t-3xl px-5 pt-5 pb-10" style={surface}>
+                <SafeAreaView edges={['bottom']} className="mt-auto max-h-[75%] rounded-t-3xl px-5 pt-5 pb-4" style={surface}>
                     <Text className="mb-3 text-lg font-semibold" style={{ color: theme.text }}>
                         {picker === 'from' ? t("From Account") : t("To Account")}
                     </Text>
@@ -181,7 +181,7 @@ export default function TransferScreen() {
                     <Pressable className="items-center py-3" onPress={() => setPicker(null)}>
                         <Text style={{ color: theme.primary }}>{t("Cancel")}</Text>
                     </Pressable>
-                </View>
+                </SafeAreaView>
             </Modal>
         </SafeAreaView>
     );

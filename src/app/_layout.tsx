@@ -3,9 +3,16 @@ import { LanguageProvider } from '@/language';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query/query-client';
 import { ThemeProvider } from '@/theme/theme-provider';
+import { isDevice } from 'expo-device';
 import { Stack } from 'expo-router';
+import { LogBox, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '../global.css';
+
+// Keep developer overlays on emulators while testing on physical phones.
+if (__DEV__ && Platform.OS !== 'web' && isDevice) {
+  LogBox.ignoreAllLogs();
+}
 
 export default function RootLayout() {
   return (

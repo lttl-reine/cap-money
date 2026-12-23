@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { InvalidRoute } from '@/components/ui/invalid-route';
@@ -26,6 +27,7 @@ const DailyTransactionScreen = () => {
 function DailyList({ date, accountId, filter }: { date: string; accountId?: string; filter: string }) {
     const { t } = useLanguage();
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
 
     const { width } = useWindowDimensions();
     const numColumns = width >= 600 ? 4 : width >= 400 ? 3 : 2;
@@ -65,6 +67,7 @@ function DailyList({ date, accountId, filter }: { date: string; accountId?: stri
     return (
         <FlatList alwaysBounceVertical refreshControl={refreshControl}
             className="flex-1 pt-12"
+            contentContainerStyle={{ paddingBottom: 16 + insets.bottom }}
             style={{ backgroundColor: theme.background }}
             data={dailyTransactions}
             keyExtractor={item => item.id}

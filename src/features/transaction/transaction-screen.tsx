@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 
 import {
@@ -13,6 +14,7 @@ import {
     Image,
     Pressable,
     StatusBar,
+    StyleSheet,
     Text,
     View,
 } from 'react-native';
@@ -32,6 +34,7 @@ export default function TransactionScreen() {
     const { t } = useLanguage();
     const router = useRouter();
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
 
     const cameraRef = useRef<CameraView>(null);
 
@@ -42,6 +45,7 @@ export default function TransactionScreen() {
     const [zoom, setZoom] = useState(0);
 
     const [photoUri, setPhotoUri] = useState<string | null>(null);
+    const [preview, setPreview] = useState<'loading' | 'ready' | 'failed'>('loading');
     const [isCapturing, setIsCapturing] = useState(false);
 
     const handleFlipCamera = () => {
@@ -53,7 +57,7 @@ export default function TransactionScreen() {
     };
 
     const handleTakePhoto = async () => {
-        if (!cameraRef.current || isCapturing) return;
+        if (!cameraRef.current || preview !== 'ready' || isCapturing) return;
 
         try {
             setIsCapturing(true);
@@ -125,7 +129,7 @@ export default function TransactionScreen() {
     }
 
     return (
-        <View className="flex-1" style={{ backgroundColor: '#000' }}>
+        <View className="flex-1" style={{ backgroundColor: '#000', paddingBottom: insets.bottom }}>
             <StatusBar barStyle="light-content" />
 
             {/* Header */}
@@ -147,18 +151,30 @@ export default function TransactionScreen() {
                         className="w-full h-full"
                         resizeMode="cover"
                     />
+                ) : preview === 'failed' ? (
+                    <Pressable accessibilityRole="button" className="flex-1 items-center justify-center gap-3"
+                        onPress={() => setPreview('loading')}>
+                        <Text className="text-white">{t('Camera unavailable')}</Text>
+                        <Text className="text-white font-semibold">{t('Try again')}</Text>
+                    </Pressable>
                 ) : (
                     <CameraView
                         ref={cameraRef}
                         facing={facing}
                         flash={flash ? 'on' : 'off'}
                         zoom={zoom}
-                        className="flex-1"
+                        style={StyleSheet.absoluteFill}
+                        onCameraReady={() => setPreview('ready')}
+                        onMountError={() => setPreview('failed')}
                     />
                 )}
 
+                {!photoUri && preview === 'loading' && (
+                    <ActivityIndicator style={StyleSheet.absoluteFill} color="#fff" />
+                )}
+
                 {/* Camera controls */}
-                {!photoUri && (
+                {!photoUri && preview === 'ready' && (
                     <View className="absolute top-14 right-5 flex-row items-center gap-3">
                         <Pressable
                             onPress={() => setFlash(value => !value)}
@@ -182,7 +198,7 @@ export default function TransactionScreen() {
                 )}
 
                 {/* Zoom */}
-                {!photoUri && (
+                {!photoUri && preview === 'ready' && (
                     <View className="absolute bottom-8 self-center flex-row rounded-full p-1 gap-1"
                         style={{ backgroundColor: '#00000066' }}
                     >
@@ -214,7 +230,10 @@ export default function TransactionScreen() {
                 {photoUri ? (
                     <View className="flex-row items-center gap-12">
                         <Pressable
-                            onPress={() => setPhotoUri(null)}
+                            onPress={() => {
+                                setPreview('loading');
+                                setPhotoUri(null);
+                            }}
                             className="items-center gap-2"
                         >
                             <RotateCcw color="#FFFFFF" size={24} />
@@ -232,7 +251,7 @@ export default function TransactionScreen() {
                 ) : (
                     <Pressable
                         onPress={handleTakePhoto}
-                        disabled={isCapturing}
+                        disabled={isCapturing || preview !== 'ready'}
                         className="w-[76px] h-[76px] rounded-full items-center justify-center border-4 border-white"
                     >
                         <View className="w-[62px] h-[62px] rounded-full bg-white items-center justify-center">

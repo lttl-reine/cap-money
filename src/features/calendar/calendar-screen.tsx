@@ -55,7 +55,7 @@ const CalendarScreen = ({ categories, transactions, accounts, isLoading }: Calen
             <ScrollView alwaysBounceVertical refreshControl={refreshControl}
                 style={{ backgroundColor: theme.background }}
                 className="flex-1"
-                contentContainerClassName="pb-8"
+                contentContainerClassName="pb-28"
             >
                 <CalendarHeader />
                 <StatusBadges todayExpense={todayExpense} streak={streak} />

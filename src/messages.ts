@@ -1,4 +1,5 @@
 export const vietnamese = {
+    "Camera unavailable": "Không thể mở máy ảnh",
     "Sign out": "Đăng xuất",
     "Backup access not confirmed. Ask the project administrator to verify your Firebase UID.": "Chưa xác nhận quyền truy cập bản sao lưu. Hãy nhờ quản trị viên kiểm tra UID Firebase của bạn.",
     "Could not verify backup access. Check your connection.": "Không thể xác minh quyền truy cập bản sao lưu. Hãy kiểm tra kết nối.",

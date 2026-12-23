@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 import type { Transaction } from './types/transaction.type';
 
@@ -51,6 +52,7 @@ export default function CreateTransactionScreen({
 }: CreateTransactionScreenProps) {
     const { t } = useLanguage();
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
 
     // Transaction state
     const [type, setType] = useState<TransactionType>(initial?.type ?? 'EXPENSE');
@@ -124,7 +126,8 @@ export default function CreateTransactionScreen({
 
     return (
         <ScrollView keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ flexGrow: 1 }} contentContainerClassName="p-4 pb-6 pt-12"
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 + insets.bottom }}
+            contentContainerClassName="px-4 pt-12"
             style={{ backgroundColor: theme.background }}
         >
             {/* Hero Card */}

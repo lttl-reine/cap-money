@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon, IconName } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { hexToAlpha } from '@/utils/color';
@@ -40,6 +41,7 @@ export const SelectDropdown = ({
     disabled = false,
 }: SelectDropdownProps) => {
     const { theme } = useTheme();
+    const insets = useSafeAreaInsets();
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
 
     const triggerRef = useRef<ComponentRef<typeof Pressable>>(null);
@@ -74,15 +76,16 @@ export const SelectDropdown = ({
             Math.min(anchor.x, windowWidth - menuWidth - SCREEN_MARGIN),
         );
 
-        const spaceBelow = windowHeight - (anchor.y + anchor.height) - SCREEN_MARGIN;
-        const openUp = spaceBelow < MENU_MAX_HEIGHT && anchor.y > spaceBelow;
+        const spaceBelow = Math.max(0, windowHeight - insets.bottom - (anchor.y + anchor.height) - SCREEN_MARGIN - GAP);
+        const spaceAbove = Math.max(0, anchor.y - insets.top - SCREEN_MARGIN - GAP);
+        const openUp = spaceBelow < MENU_MAX_HEIGHT && spaceAbove > spaceBelow;
 
         return openUp
             ? {
                 left,
                 minWidth: menuWidth,
                 bottom: windowHeight - anchor.y + GAP,
-                maxHeight: Math.min(MENU_MAX_HEIGHT, anchor.y - SCREEN_MARGIN),
+                maxHeight: Math.min(MENU_MAX_HEIGHT, spaceAbove),
             }
             : {
                 left,
