@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { useTheme } from "@/theme/theme-provider";
@@ -16,10 +17,11 @@ type BudgetProp = {
 }
 const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetProp) => {
     const { theme } = useTheme();
+    const refreshControl = usePullToRefresh('budgets', 'transactions', 'categories');
 
     return (
         <View className="flex-1" style={{ backgroundColor: theme.background }}>
-            <ScrollView
+            <ScrollView alwaysBounceVertical refreshControl={refreshControl}
                 style={{ backgroundColor: theme.background }}
                 className="flex-1"
                 contentContainerClassName="px-4 pb-28"

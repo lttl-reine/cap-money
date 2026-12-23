@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { PinnedBudgets } from '@/features/budget/components/pinned-budgets';
 import type { Category } from '@/features/category/types/category.type';
 import { Chip } from '@/components/ui/chip';
@@ -25,6 +26,7 @@ type CalendarProp = {
 }
 const CalendarScreen = ({ categories, transactions, accounts, isLoading }: CalendarProp) => {
     const { theme } = useTheme();
+    const refreshControl = usePullToRefresh('accounts', 'transactions', 'categories', 'budgets');
 
     const totalBalance = getTotalBalance(accounts);
     const bank = accounts.find(account => account.name.toLowerCase() === 'bank');
@@ -48,7 +50,7 @@ const CalendarScreen = ({ categories, transactions, accounts, isLoading }: Calen
             className="flex-1 relative"
             style={{ backgroundColor: theme.background }}
         >
-            <ScrollView
+            <ScrollView alwaysBounceVertical refreshControl={refreshControl}
                 style={{ backgroundColor: theme.background }}
                 className="flex-1"
                 contentContainerClassName="pb-8"

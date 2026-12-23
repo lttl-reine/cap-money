@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { getTotalBalance } from './utils/account.utils';
 import { getDateRange } from '../statistic/utils/statistic-date';
@@ -39,6 +40,7 @@ const AccountScreen = ({
     onReorderAccounts,
 }: AccountProp) => {
     const { theme } = useTheme();
+    const refreshControl = usePullToRefresh('accounts', 'transactions');
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
 
     const [currentMonth, setCurrentMonth] = useState(
@@ -54,7 +56,7 @@ const AccountScreen = ({
     }, [accounts, transactions, selectedPeriod, currentMonth]);
 
     return (
-        <DraggableFlatList
+        <DraggableFlatList alwaysBounceVertical refreshControl={refreshControl}
             data={accounts}
             keyExtractor={item => item.id}
             onDragEnd={({ data }) => onReorderAccounts(data)}

@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,12 +14,13 @@ export default function LoanScreen() {
     const { theme } = useTheme();
     const query = useLoans();
     const [history, setHistory] = useState(false);
+    const refreshControl = usePullToRefresh(query);
     if (!query.data) return <QueryState queries={[query]} />;
     const summary = summarizeLoans(query.data);
     const muted = { color: theme.textMuted };
 
     return (
-        <FlatList
+        <FlatList alwaysBounceVertical refreshControl={refreshControl}
             contentContainerClassName="px-4 pb-8"
             data={history ? summary.history : summary.ongoing}
             keyExtractor={item => item.id}

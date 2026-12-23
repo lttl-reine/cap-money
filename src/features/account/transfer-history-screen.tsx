@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { useQuery } from '@tanstack/react-query';
 import { FlatList, Text, View } from 'react-native';
 import { QueryState, RefreshNotice } from '@/components/ui/query-state';
@@ -16,10 +17,11 @@ export default function TransferHistoryScreen() {
         queryKey: queryKeys.transfers.list(BACKUP_ID),
         queryFn: () => getTransfers(BACKUP_ID),
     });
+    const refreshControl = usePullToRefresh(accounts, transfers);
     if (!accounts.data || !transfers.data) return <QueryState queries={[accounts, transfers]} />;
     const names = new Map(accounts.data.map(account => [account.id, account.name]));
     return (
-        <FlatList contentContainerClassName="px-4 pb-8" data={transfers.data} keyExtractor={item => item.id}
+        <FlatList alwaysBounceVertical refreshControl={refreshControl} contentContainerClassName="px-4 pb-8" data={transfers.data} keyExtractor={item => item.id}
             ListHeaderComponent={<RefreshNotice queries={[accounts, transfers]} />}
             ListEmptyComponent={<Text className="text-center py-8" style={{ color: theme.textMuted }}>No transfers yet</Text>}
             renderItem={({ item }) => (

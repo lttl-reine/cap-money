@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { InvalidRoute } from '@/components/ui/invalid-route';
 import { isDocumentId, isLocalDay } from '@/utils/route-params';
 import { QueryState, RefreshNotice } from '@/components/ui/query-state';
@@ -37,6 +38,7 @@ function DailyList({ date, accountId, filter }: { date: string; accountId?: stri
             (filter === 'all' || item.type === filter.toUpperCase())) ?? [],
         [transactions.data, date, accountId, filter],
     );
+    const refreshControl = usePullToRefresh(transactions, categories);
     if (!transactions.data || !categories.data) {
         return <QueryState queries={[transactions, categories]} />;
     }
@@ -59,7 +61,7 @@ function DailyList({ date, accountId, filter }: { date: string; accountId?: stri
     };
 
     return (
-        <FlatList
+        <FlatList alwaysBounceVertical refreshControl={refreshControl}
             className="flex-1 pt-12"
             style={{ backgroundColor: theme.background }}
             data={dailyTransactions}

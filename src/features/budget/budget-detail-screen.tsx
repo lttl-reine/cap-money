@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,6 +52,7 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
     const transactions = useTransactions();
     const categories = useCategories();
     const queries = [budgets, transactions, categories];
+    const refreshControl = usePullToRefresh(...queries);
     if (!budgets.data || !transactions.data || !categories.data) return <QueryState queries={queries} />;
     const budget = budgets.data.find(row => row.id === id);
     const text = { color: theme.text };
@@ -87,7 +89,7 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
                     <AppIcon name="pencil" size={21} color={theme.textMuted} />
                 </Pressable>
             </View>
-            <FlatList data={rows} keyExtractor={item => item.id} contentContainerClassName="px-4 pt-2 pb-8"
+            <FlatList alwaysBounceVertical refreshControl={refreshControl} data={rows} keyExtractor={item => item.id} contentContainerClassName="px-4 pt-2 pb-8"
                 ListHeaderComponent={<>
                     <RefreshNotice queries={queries} />
                     <View className="rounded-3xl p-5" style={surface}>

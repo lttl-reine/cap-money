@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +34,7 @@ function TransactionDetail({ id }: { id: string }) {
     const categories = useCategories();
     const query = useTransactionById(id);
     const history = useTransactions();
+    const refreshControl = usePullToRefresh(query, accounts, categories, history);
     const action = useTransactionAction(id);
     const [dialog, setDialog] = useState<'menu' | 'delete' | null>(null);
     const [picking, setPicking] = useState(false);
@@ -103,7 +105,7 @@ function TransactionDetail({ id }: { id: string }) {
     return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <RefreshNotice queries={[query, accounts, categories]} />
-            <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 12, paddingBottom: 24 }}>
+            <ScrollView alwaysBounceVertical refreshControl={refreshControl} contentContainerStyle={{ flexGrow: 1, padding: 12, paddingBottom: 24 }}>
                 <View className="flex-row items-center justify-between mx-1">
                     <View className="flex-row rounded-full px-1" style={surface}>
                         <Pressable accessibilityLabel="Transaction options" accessibilityRole="button"

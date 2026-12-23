@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { RefreshNotice } from '@/components/ui/query-state';
 import { router } from 'expo-router';
 import { Fragment, useRef, useState } from 'react';
@@ -41,6 +42,7 @@ export const CategoryScreen = () => {
         useState<CategoryType>('INCOME');
 
     const query = useCategories();
+    const refreshControl = usePullToRefresh(query);
     const categories = query.data ?? [];
     const loading = query.isPending;
     const error = query.isError && !query.data ? 'Không thể tải danh mục.' : null;
@@ -175,7 +177,7 @@ export const CategoryScreen = () => {
             className="flex-1"
             style={{ backgroundColor: theme.background }}
         >
-            <ScrollView
+            <ScrollView alwaysBounceVertical refreshControl={refreshControl}
                 className="flex-1"
                 style={{ backgroundColor: theme.background }}
                 contentContainerClassName="px-4 pt-4 pb-8 gap-5"

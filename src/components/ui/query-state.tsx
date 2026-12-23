@@ -8,13 +8,25 @@ export function QueryState({ queries }: { queries: Status[] }) {
     const { theme } = useTheme();
     const failed = queries.filter(query => query.isError);
     return (
-        <View className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
-            {failed.length ? (
-                <Pressable accessibilityRole="button" className="p-4"
-                    onPress={() => failed.forEach(query => void query.refetch())}>
-                    <Text style={{ color: theme.text }}>Không thể tải dữ liệu. Thử lại</Text>
-                </Pressable>
-            ) : <ActivityIndicator color={theme.primary} />}
+        <View className="flex-1 items-center justify-center px-6 py-8"
+            style={{ backgroundColor: theme.background }} accessibilityLiveRegion="polite">
+            <View className="items-center gap-3 rounded-3xl px-8 py-6" style={{ backgroundColor: theme.surface }}>
+                {failed.length ? (
+                    <>
+                        <Text className="text-base font-semibold" style={{ color: theme.text }}>Không thể tải dữ liệu</Text>
+                        <Pressable accessibilityRole="button" className="rounded-full px-6 py-3"
+                            style={{ backgroundColor: theme.primary }}
+                            onPress={() => failed.forEach(query => void query.refetch({ cancelRefetch: false }))}>
+                            <Text className="font-semibold" style={{ color: theme.primaryForeground }}>Thử lại</Text>
+                        </Pressable>
+                    </>
+                ) : (
+                    <>
+                        <ActivityIndicator size="large" color={theme.primary} />
+                        <Text style={{ color: theme.textMuted }}>Đang tải dữ liệu…</Text>
+                    </>
+                )}
+            </View>
         </View>
     );
 }

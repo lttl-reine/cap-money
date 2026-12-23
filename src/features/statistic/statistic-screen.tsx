@@ -1,3 +1,4 @@
+import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { Chip } from "@/components/ui/chip";
 import { IconName, isValidIcon } from "@/components/ui/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -31,6 +32,7 @@ type StatisticProp = {
 }
 const StatisticScreen = ({ accounts, transactions, categories, isLoading }: StatisticProp) => {
     const { theme } = useTheme();
+    const refreshControl = usePullToRefresh('accounts', 'transactions', 'categories');
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
 
     const [metric, setMetric] = useState<'expense' | 'income'>('expense');
@@ -85,7 +87,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
 
 
     return (
-        <ScrollView
+        <ScrollView alwaysBounceVertical refreshControl={refreshControl}
             style={{ backgroundColor: theme.background }}
             className="flex-1"
             contentContainerClassName="px-4 pb-8"
