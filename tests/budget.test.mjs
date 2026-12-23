@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getBudgetSpentAmount, getBudgetDaysRemaining, getBudgetCarry } from '../src/features/budget/utils/budget-statistics.ts';
+import { getBudgetDetail, getBudgetSpentAmount, getBudgetDaysRemaining, getBudgetCarry } from '../src/features/budget/utils/budget-statistics.ts';
 
 const day = (month, date) => new Date(2026, month - 1, date);
 const budget = {
@@ -38,4 +38,35 @@ test('custom ranges cross months, include the final day and never roll over', ()
     assert.equal(getBudgetSpentAmount(cycle, rows, [], day(2, 1)), 7);
     assert.equal(getBudgetDaysRemaining(cycle, day(1, 10)), 2);
     assert.equal(getBudgetCarry(cycle, rows, [], day(3, 2)), 0);
+});
+
+test('budget detail reconciles December spending with the category and date filters', () => {
+    const concert = { ...budget, isGlobal: false, amount: 500000, rollover: false,
+        categoryIdsJson: '{"ids":["food"]}' };
+    const rows = [23000, 76461, 20000, 20000].map((amount, i) =>
+        ({ ...expense(12, 14 + i, amount), customCategoryId: 'food' }));
+    const data = [...rows, expense(12, 18, 5000), { ...rows[0], type: 'INCOME' },
+        { ...rows[0], date: +day(11, 30) }];
+    const now = day(12, 23);
+    const result = getBudgetDetail(concert, data, [], now);
+    assert.equal(result.spent, getBudgetSpentAmount(concert, data, [], now));
+    assert.equal(result.rows.length, 4);
+    assert.equal(result.rows[0], rows[3]);
+    assert.equal(result.spent, 139461);
+    assert.equal(result.remaining, 360539);
+    assert.equal(result.percent, 27);
+    assert.equal(result.average, 34865);
+    assert.equal(result.days, 9);
+    assert.equal(result.perDay, 40060);
+});
+
+test('empty and overspent details keep daily allowance nonnegative', () => {
+    const empty = getBudgetDetail(budget, [], [], day(1, 31));
+    assert.equal(empty.average, 0);
+    assert.equal(empty.perDay, 100);
+    const over = getBudgetDetail(budget, [expense(1, 15, 180), expense(2, 1, 35)], [], day(2, 1));
+    assert.equal(over.carry, -80);
+    assert.equal(over.remaining, -15);
+    assert.equal(over.perDay, 0);
+    assert.equal(over.percent, 175);
 });

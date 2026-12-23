@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { FloatingButton } from '@/components/ui/floating-button';
 import { useTheme } from "@/theme/theme-provider";
 import { ScrollView, Text, View } from "react-native";
@@ -43,6 +44,7 @@ const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetPr
                         return (
                             <BudgetRow
                                 key={item.id}
+                                onPress={() => router.push({ pathname: '/budget/[id]', params: { id: item.id } })}
                                 amount={item.amount}
                                 carry={getBudgetCarry(item, transactions, categories)}
                                 spentAmount={spentAmount}

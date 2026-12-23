@@ -103,61 +103,54 @@ export function getBudgetSpentAmount(
     categories: Category[],
     now: Date = new Date(),
 ): number {
-    return spentInPeriod(budget, transactions, categories, getBudgetPeriod(budget, now));
+    return sumExpenses(matchingExpenses(budget, transactions, categories, getBudgetPeriod(budget, now)));
 }
 
-function spentInPeriod(
-    budget: Budget, transactions: Transaction[], categories: Category[], { start, end }: BudgetPeriod,
-) {
-
-    // Lấy danh sách category ID của budget
-    let categoryIds: string[] = [];
-
+export function budgetCategoryIds(budget: Budget): string[] {
     try {
         const parsed = JSON.parse(budget.categoryIdsJson);
-        categoryIds = Array.isArray(parsed.ids) ? parsed.ids : [];
+        return Array.isArray(parsed.ids) ? parsed.ids : [];
     } catch {
-        console.warn('Invalid categoryIdsJson:', budget.id);
+        return [];
     }
+}
 
-    const categoryIdSet = new Set(categoryIds);
+function matchingExpenses(
+    budget: Budget, transactions: Transaction[], categories: Category[], { start, end }: BudgetPeriod,
+) {
+    const ids = new Set(budgetCategoryIds(budget));
+    return transactions.filter(item => {
+        if (item.type !== 'EXPENSE' || !(item.date >= +start && item.date < +end)) return false;
+        if (budget.isGlobal) return true;
+        const id = item.customCategoryId ??
+            categories.find(category => category.id === item.category)?.id ??
+            categories.find(category => category.type === 'EXPENSE' && category.name === item.category)?.id ??
+            item.category;
+        return ids.has(id);
+    });
+}
 
-    // Chỉ tính giao dịch thuộc category của budget
-    return transactions.reduce((total, transaction) => {
-        if (transaction.type !== 'EXPENSE') {
-            return total;
-        }
+function sumExpenses(rows: Transaction[]) {
+    return rows.reduce((total, row) => total + row.amount, 0);
+}
 
-        const transactionDate = transaction.date;
-
-        if (
-            transactionDate < start.getTime() ||
-            transactionDate >= end.getTime()
-        ) {
-            return total;
-        }
-
-        if (budget.isGlobal) return total + transaction.amount;
-
-        // Ưu tiên customCategoryId
-        // Nếu không có thì tìm category bằng tên
-        const category = categories.find(
-            item =>
-                item.name === transaction.category ||
-                item.id === transaction.category,
-        );
-
-        const transactionCategoryId =
-            transaction.customCategoryId ??
-            category?.id ??
-            transaction.category;
-
-        if (!categoryIdSet.has(transactionCategoryId)) {
-            return total;
-        }
-
-        return total + transaction.amount;
-    }, 0);
+export function getBudgetDetail(
+    budget: Budget, transactions: Transaction[], categories: Category[], now = new Date(),
+) {
+    const period = getBudgetPeriod(budget, now);
+    const rows = matchingExpenses(budget, transactions, categories, period)
+        .sort((a, b) => b.date - a.date || b.createdAt - a.createdAt);
+    const spent = sumExpenses(rows);
+    const carry = getBudgetCarry(budget, transactions, categories, now);
+    const available = budget.amount + carry;
+    const remaining = available - spent;
+    const days = getBudgetDaysRemaining(budget, now);
+    return {
+        ...period, rows, spent, carry, available, remaining, days,
+        average: rows.length ? Math.round(spent / rows.length) : 0,
+        perDay: days ? Math.round(Math.max(0, remaining) / days) : 0,
+        percent: available > 0 ? Math.floor(100 * spent / available) : 100,
+    };
 }
 
 export function getBudgetDaysRemaining(
@@ -194,7 +187,7 @@ export function getBudgetCarry(
         YEARLY: years,
     }[budget.frequency];
     // All completed allowances minus their expenses equals accumulated rollover.
-    return periods * budget.amount - spentInPeriod(budget, transactions, categories, {
+    return periods * budget.amount - sumExpenses(matchingExpenses(budget, transactions, categories, {
         start: first, end: current,
-    });
+    }));
 }

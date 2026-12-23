@@ -3,11 +3,12 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { useTheme } from '@/theme/theme-provider';
 import { hexToAlpha } from '@/utils/color';
 import { formatCurrency } from '@/utils/format-currency';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { BudgetFrequency } from '../types/budget.type';
 
 type BudgetRowProp = {
+    onPress: () => void;
     amount: number;
     carry?: number;
     spentAmount: number;
@@ -19,6 +20,7 @@ type BudgetRowProp = {
 };
 
 export const BudgetRow = ({
+    onPress,
     amount,
     carry = 0,
     spentAmount,
@@ -50,7 +52,7 @@ export const BudgetRow = ({
         : color;
 
     return (
-        <View
+        <Pressable accessibilityRole="button" onPress={onPress}
             className="rounded-2xl p-4 gap-4"
             style={{ backgroundColor: theme.backgroundHigh }}
         >
@@ -205,6 +207,6 @@ export const BudgetRow = ({
                     </Text>
                 </View>
             </View>
-        </View>
-    )
+        </Pressable>
+    );
 }
