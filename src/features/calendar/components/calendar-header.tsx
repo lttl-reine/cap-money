@@ -1,3 +1,5 @@
+import { auth } from '@/services/firebase/config';
+import { useLanguage } from '@/language';
 import { useAvatar } from "@/features/profile/use-avatar";
 import { Avatar } from "@/components/ui/avatar";
 import { useTheme } from "@/theme/theme-provider";
@@ -8,6 +10,7 @@ const CalendarHeader = () => {
     const { data: avatar } = useAvatar();
     const now = new Date();
     const hours = now.getHours();
+    const { t } = useLanguage();
     const { theme } = useTheme()
     return (
         < View className='flex-row justify-between items-center mx-4 mt-20' >
@@ -16,12 +19,12 @@ const CalendarHeader = () => {
                     color: theme.textMuted
                 }}
                     className='text-sm font-semibold'>
-                    Chào {hours < 12 ? 'Buổi Sáng' : hours < 18 ? 'Buổi Chiều' : 'Buổi Tối'}</Text>
+                    {t(hours < 12 ? 'Good morning' : hours < 18 ? 'Good afternoon' : 'Good evening')}</Text>
                 <Text style={{
                     color: theme.text
                 }}
                     className='text-2xl font-semibold'>
-                    Linh Lê</Text>
+                    {auth.currentUser?.displayName || auth.currentUser?.email}</Text>
             </View>
             <Avatar uri={avatar} />
         </View >

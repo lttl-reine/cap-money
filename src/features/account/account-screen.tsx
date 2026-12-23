@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Button } from '@/components/ui/button';
 import { isValidIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -17,9 +18,9 @@ import { getTotalBalance } from './utils/account.utils';
 
 
 const navOptions = [
-    { label: 'Tháng', value: 'month' },
-    { label: 'Năm', value: 'year' },
-    { label: 'Tất cả', value: 'all' },
+    { label: 'Month', value: 'month' },
+    { label: 'Year', value: 'year' },
+    { label: 'All', value: 'all' },
 ] as const;
 
 type Period = typeof navOptions[number]['value'];
@@ -39,6 +40,7 @@ const AccountScreen = ({
     onDeleteAccount,
     onReorderAccounts,
 }: AccountProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const refreshControl = usePullToRefresh('accounts', 'transactions');
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
@@ -70,7 +72,7 @@ const AccountScreen = ({
             ListHeaderComponent={
                 <>
                     <SegmentedControl
-                        options={navOptions}
+                        options={navOptions.map(item => ({ ...item, label: t(item.label) }))}
                         value={selectedPeriod}
                         onChange={setSelectedPeriod}
                         size="sm"
@@ -89,7 +91,7 @@ const AccountScreen = ({
                     <View className="flex-row mt-4 gap-2">
                         <View className="flex-1">
                             <Button
-                                title="Chuyển tiền"
+                                title={t("Transfer Money")}
                                 onPress={() => router.push('/account/transfer')}
                                 leftIcon="arrowLeftRight"
                                 variant="secondary"
@@ -98,7 +100,7 @@ const AccountScreen = ({
 
                         <View className="flex-1">
                             <Button
-                                title="Tài khoản"
+                                title={t("Accounts")}
                                 onPress={() => router.push('/account/create')}
                                 leftIcon="plus"
                                 variant="primary"
@@ -110,7 +112,7 @@ const AccountScreen = ({
                         style={{ color: theme.text }}
                         className="text-2xl font-bold mt-4"
                     >
-                        Tài khoản
+                        {t("Accounts")}
                     </Text>
                 </>
             }
@@ -122,7 +124,7 @@ const AccountScreen = ({
                         style={{ color: theme.textMuted }}
                         className="text-center mt-8"
                     >
-                        Chưa có tài khoản nào
+                        {t("No accounts yet")}
                     </Text>
                 )
             }

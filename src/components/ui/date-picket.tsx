@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 
 import DateTimePicker, {
     DateTimePickerEvent,
@@ -19,12 +20,13 @@ export function CalendarButton({
     value,
     onChange,
     disabled = false,
-    label = 'Transaction date',
+    label,
 }: CalendarButtonProps) {
+    const { t, locale } = useLanguage();
     const { theme } = useTheme();
     const [showDatePicker, setShowDatePicker] = useState(false);
 
-    const formattedDate = value.toLocaleDateString('vi-VN', {
+    const formattedDate = value.toLocaleDateString(locale, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -71,7 +73,7 @@ export function CalendarButton({
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            {label}
+                            {label ?? t('Transaction date')}
                         </Text>
 
                         <Text

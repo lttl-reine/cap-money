@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -6,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 export default function LoginScreen() {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const router = useRouter();
     return (
@@ -20,7 +22,7 @@ export default function LoginScreen() {
                     color: theme.text
                 }}
                 className='text-3xl font-bold text-center mt-20'>
-                Log in
+                {t("Log in")}
             </Text>
             <View className='mt-10 mx-5 gap-2'>
                 <Text
@@ -28,7 +30,7 @@ export default function LoginScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Username
+                    {t("Username")}
                 </Text>
 
                 <Input label="Email" leftIcon='mail' />
@@ -39,9 +41,9 @@ export default function LoginScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Password
+                    {t("Password")}
                 </Text>
-                <Input label="Password" leftIcon='lock' rightIcon='eyeSlash' secureTextEntry={true} />
+                <Input label={t("Password")} leftIcon='lock' rightIcon='eyeSlash' secureTextEntry={true} />
             </View>
             <View className='flex flex-row justify-between mt-5 mx-5'>
                 <View className='flex flex-row gap-2 items-center'>
@@ -51,7 +53,7 @@ export default function LoginScreen() {
                             color: theme.text
                         }}
                         className='text-sm font-semibold'>
-                        Remember me
+                        {t("Remember me")}
                     </Text>
                 </View>
                 <Text
@@ -59,11 +61,11 @@ export default function LoginScreen() {
                         color: theme.primary
                     }}
                     className='text-sm font-semibold'>
-                    Forgot Password?
+                    {t("Forgot Password?")}
                 </Text>
             </View>
             <View className='mt-5 mx-5 gap-2'>
-                <Button title="Sign in" variant='primary' />
+                <Button title={t("Sign in")} variant='primary' />
             </View>
             <View className='flex flex-row justify-center items-center mt-5 gap-1'>
                 <Text
@@ -71,7 +73,7 @@ export default function LoginScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Don&apos;t have an account?
+                    {t("Don't have an account?")}
                 </Text>
                 <Pressable onPress={() => router.push('/signup')}>
                     <Text
@@ -79,7 +81,7 @@ export default function LoginScreen() {
                             color: theme.primary
                         }}
                         className='text-sm font-semibold'>
-                        Sign up
+                        {t("Sign up")}
                     </Text>
                 </Pressable>
             </View>
@@ -95,8 +97,8 @@ export default function LoginScreen() {
             />
 
             <View className='mt-5 mx-5 gap-2'>
-                <Button title='Login with Google' variant='secondary' brandIcon='google' />
-                <Button title='Login with X' variant='secondary' brandIcon='x' brandIconColor={theme.text} />
+                <Button title={t("Login with Google")} variant='secondary' brandIcon='google' />
+                <Button title={t("Login with X")} variant='secondary' brandIcon='x' brandIconColor={theme.text} />
             </View>
         </View>
     );

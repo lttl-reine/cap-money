@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { RefreshNotice } from '@/components/ui/query-state';
 import { router } from 'expo-router';
@@ -35,6 +36,7 @@ type CategoryInput = {
 };
 
 export const CategoryScreen = () => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const insets = useSafeAreaInsets();
 
@@ -45,7 +47,7 @@ export const CategoryScreen = () => {
     const refreshControl = usePullToRefresh(query);
     const categories = query.data ?? [];
     const loading = query.isPending;
-    const error = query.isError && !query.data ? 'Không thể tải danh mục.' : null;
+    const error = query.isError && !query.data ? t("Could not load categories.") : null;
     const create = useCreateCategory();
     const update = useUpdateCategory();
     const remove = useDeleteCategory();
@@ -145,25 +147,25 @@ export const CategoryScreen = () => {
         } catch (err) {
             console.error('Failed to delete category:', err);
             if (Platform.OS === 'web') {
-                window.alert('Không thể xóa danh mục.');
+                window.alert(t("Could not delete category."));
             } else {
-                Alert.alert('Lỗi', 'Không thể xóa danh mục.');
+                Alert.alert(t("Error"), t("Could not delete category."));
             }
         }
     };
 
     const handleDeleteCategory = (category: Category) => {
         if (Platform.OS === 'web') {
-            if (window.confirm(`Bạn có chắc muốn xóa "${category.name}"?`)) {
+            if (window.confirm(t('Delete “{name}”?', { name: category.name }))) {
                 void executeDeleteCategory(category.id);
             }
             return;
         }
 
-        Alert.alert('Xóa danh mục', `Bạn có chắc muốn xóa "${category.name}"?`, [
-            { text: 'Hủy', style: 'cancel' },
+        Alert.alert(t("Delete category"), t('Delete “{name}”?', { name: category.name }), [
+            { text: t("Cancel"), style: 'cancel' },
             {
-                text: 'Xóa',
+                text: t("Delete"),
                 style: 'destructive',
                 onPress: () => {
                     void executeDeleteCategory(category.id);
@@ -195,15 +197,15 @@ export const CategoryScreen = () => {
                         style={{ color: theme.text }}
                         className="text-2xl font-bold text-center"
                     >
-                        Danh mục
+                        {t("Category")}
                     </Text>
                 </View>
 
                 {/* Transaction type */}
                 <SegmentedControl
                     options={[
-                        { label: 'Thu nhập', value: 'INCOME' },
-                        { label: 'Chi tiêu', value: 'EXPENSE' },
+                        { label: t("Income"), value: 'INCOME' },
+                        { label: t("Expense"), value: 'EXPENSE' },
                     ]}
                     value={transactionType}
                     onChange={setTransactionType}
@@ -218,7 +220,7 @@ export const CategoryScreen = () => {
                     style={{ color: theme.textMuted }}
                     className="text-base font-bold mt-4"
                 >
-                    Danh mục
+                    {t("Category")}
                 </Text>
 
                 {/* Category list */}
@@ -239,13 +241,13 @@ export const CategoryScreen = () => {
                                 style={{ color: theme.primary }}
                                 className="font-semibold"
                             >
-                                Thử lại
+                                {t("Try again")}
                             </Text>
                         </View>
                     ) : filteredCategories.length === 0 ? (
                         <View className="py-8 items-center">
                             <Text style={{ color: theme.textMuted }}>
-                                Chưa có danh mục nào.
+                                {t("No categories yet.")}
                             </Text>
                         </View>
                     ) : (
@@ -291,7 +293,7 @@ export const CategoryScreen = () => {
                 >
                     <IconButton name="plus" size="xs" variant="primary" />
                     <Text className="font-bold" style={{ color: theme.primary }}>
-                        Thêm danh mục mới
+                        {t("Add new category")}
                     </Text>
                 </Pressable>
             </View>

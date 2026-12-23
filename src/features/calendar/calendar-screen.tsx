@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { PinnedBudgets } from '@/features/budget/components/pinned-budgets';
 import type { Category } from '@/features/category/types/category.type';
@@ -25,6 +26,7 @@ type CalendarProp = {
     isLoading?: boolean
 }
 const CalendarScreen = ({ categories, transactions, accounts, isLoading }: CalendarProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const refreshControl = usePullToRefresh('accounts', 'transactions', 'categories', 'budgets');
 
@@ -69,7 +71,7 @@ const CalendarScreen = ({ categories, transactions, accounts, isLoading }: Calen
                     contentContainerClassName="px-4 gap-3"
                 >
                     <Chip
-                        label="All"
+                        label={t("All")}
                         variant="outlined"
                         size="md"
                         leftIcon="gallery"

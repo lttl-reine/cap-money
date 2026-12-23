@@ -1,10 +1,15 @@
+import { auth } from '@/services/firebase/config';
+import { signOutGoogle } from '@/features/auth/google';
+import { useState } from 'react';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useLanguage } from '@/language';
 
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { router } from 'expo-router';
 import { Avatar } from '@/components/ui/avatar';
 import { useAvatar, useChangeAvatar } from './use-avatar';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { ProfileItem } from './components/profile-item';
 
 // Section component
@@ -36,6 +41,8 @@ function ProfileSection({ title, children }: ProfileSectionProps) {
 }
 
 export default function ProfileScreen() {
+    const { t, language, selectLanguage } = useLanguage();
+    const [showLanguages, setShowLanguages] = useState(false);
     const { theme } = useTheme();
 
     const { data: avatar } = useAvatar();
@@ -59,7 +66,7 @@ export default function ProfileScreen() {
                 style={{ backgroundColor: theme.surface }}
             >
                 {/* Avatar */}
-                <Pressable className="relative" accessibilityRole="button" accessibilityLabel="Change profile photo"
+                <Pressable className="relative" accessibilityRole="button" accessibilityLabel={t("Change profile photo")}
                     disabled={change.isPending} onPress={() => change.mutate()}>
                     <View
                         className="w-28 h-28 rounded-full items-center justify-center border-4"
@@ -79,7 +86,7 @@ export default function ProfileScreen() {
                 </Pressable>
                 {change.isError && (
                     <Text accessibilityRole="alert" style={{ color: theme.danger }}>
-                        Could not save your photo. Tap the avatar to try again.
+                        {t("Could not save your photo. Tap the avatar to try again.")}
                     </Text>
                 )}
 
@@ -88,7 +95,7 @@ export default function ProfileScreen() {
                     className="text-xl font-bold"
                     style={{ color: theme.text }}
                 >
-                    Linh
+                    {auth.currentUser?.displayName || auth.currentUser?.email}
                 </Text>
 
                 {/* Member and share */}
@@ -103,7 +110,7 @@ export default function ProfileScreen() {
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            Member since Jun 2026
+                            {t("Member since Jun 2026")}
                         </Text>
                     </View>
 
@@ -121,7 +128,7 @@ export default function ProfileScreen() {
                             className="text-xs font-semibold"
                             style={{ color: theme.text }}
                         >
-                            Share Profile
+                            {t("Share Profile")}
                         </Text>
                     </Pressable>
                 </View>
@@ -145,7 +152,7 @@ export default function ProfileScreen() {
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            Transactions
+                            {t("Transactions")}
                         </Text>
                     </View>
 
@@ -160,7 +167,7 @@ export default function ProfileScreen() {
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            Total Income
+                            {t("Total Income")}
                         </Text>
                     </View>
 
@@ -175,7 +182,7 @@ export default function ProfileScreen() {
                             className="text-xs"
                             style={{ color: theme.textMuted }}
                         >
-                            Total Expense
+                            {t("Total Expense")}
                         </Text>
                     </View>
                 </View>
@@ -197,7 +204,7 @@ export default function ProfileScreen() {
                         className="font-bold"
                         style={{ color: theme.text }}
                     >
-                        Upgrade to Pro
+                        {t("Upgrade to Pro")}
                     </Text>
                 </View>
 
@@ -210,20 +217,20 @@ export default function ProfileScreen() {
 
             {/* Account & Backup */}
             {/* check icon */}
-            <ProfileSection title="Account & Backup">
+            <ProfileSection title={t("Account & Backup")}>
                 <ProfileItem
-                    title="Continue with Google"
+                    title={t("Sign out")}
                     icon="chartPie"
                     iconColor="#FFFFFF"
                     iconBackground="#4285F4"
-                    onPress={() => handleItemPress('google')}
+                    onPress={() => void signOutGoogle().catch(() => Alert.alert(t('Google authentication failed. Check your connection and app configuration.')))}
                 />
             </ProfileSection>
 
             {/* Friends & Sharing */}
-            <ProfileSection title="Friends & Sharing">
+            <ProfileSection title={t("Friends & Sharing")}>
                 <ProfileItem
-                    title="Friends"
+                    title={t("Friends")}
                     icon="users"
                     iconColor="#FFFFFF"
                     iconBackground="#4285F4"
@@ -231,7 +238,7 @@ export default function ProfileScreen() {
                 />
 
                 <ProfileItem
-                    title="Share App"
+                    title={t("Share App")}
                     icon="share"
                     iconColor="#FFFFFF"
                     iconBackground="#14B8A6"
@@ -240,9 +247,9 @@ export default function ProfileScreen() {
             </ProfileSection>
 
             {/* Manage */}
-            <ProfileSection title="Manage">
+            <ProfileSection title={t("Manage")}>
                 <ProfileItem
-                    title="Recurring Transactions"
+                    title={t("Recurring Transactions")}
                     icon="repeat"
                     iconColor="#FFFFFF"
                     iconBackground="#6366F1"
@@ -250,7 +257,7 @@ export default function ProfileScreen() {
                 />
 
                 <ProfileItem
-                    title="Manage Categories"
+                    title={t("Manage Categories")}
                     icon="shapes"
                     iconColor="#FFFFFF"
                     iconBackground="#F97316"
@@ -258,7 +265,7 @@ export default function ProfileScreen() {
                 />
 
                 <ProfileItem
-                    title="Settings"
+                    title={t("Settings")}
                     icon="setting"
                     iconColor="#FFFFFF"
                     iconBackground="#64748B"
@@ -267,36 +274,49 @@ export default function ProfileScreen() {
             </ProfileSection>
 
             {/* Preferences */}
-            <ProfileSection title="Preferences">
+            <ProfileSection title={t("Preferences")}>
                 <ProfileItem
-                    title="Language"
+                    title={t("Language")}
                     icon="globe"
                     iconColor="#FFFFFF"
                     iconBackground="#06B6D4"
-                    value="English"
-                    onPress={() => handleItemPress('language')}
+                    value={language === "en" ? "English" : "Tiếng Việt"}
+                    onPress={() => setShowLanguages(open => !open)}
                 />
+                {showLanguages && (
+                    <View className="px-3 pb-3">
+                        <SegmentedControl
+                            fullWidth
+                            options={[{ label: 'English', value: 'en' }, { label: 'Tiếng Việt', value: 'vi' }] as const}
+                            value={language}
+                            onChange={next => {
+                                setShowLanguages(false);
+                                void selectLanguage(next);
+                            }}
+                        />
+                    </View>
+                )}
 
                 <ProfileItem
-                    title="Theme"
+                    title={t("Theme")}
                     icon="sun"
                     iconColor="#FFFFFF"
                     iconBackground="#F59E0B"
-                    value="System"
+                    value={t("System")}
                     onPress={() => handleItemPress('theme')}
                 />
 
                 <ProfileItem
-                    title="Color theme"
+                    title={t("Color theme")}
                     icon="palette"
                     iconColor="#FFFFFF"
                     iconBackground="#EC4899"
-                    value="Blue"
+                    value={t("Blue")}
                     onPress={() => handleItemPress('color-theme')}
                 />
 
                 <ProfileItem
-                    title="Currency"
+                    title={t("Currency")}
                     icon="dollarSign"
                     iconColor="#FFFFFF"
                     iconBackground="#22C55E"
@@ -306,9 +326,9 @@ export default function ProfileScreen() {
             </ProfileSection>
 
             {/* Support */}
-            <ProfileSection title="Support">
+            <ProfileSection title={t("Support")}>
                 <ProfileItem
-                    title="How to use CapMoney"
+                    title={t("How to use CapMoney")}
                     icon="helpCircle"
                     iconColor="#FFFFFF"
                     iconBackground="#8B5CF6"
@@ -316,7 +336,7 @@ export default function ProfileScreen() {
                 />
 
                 <ProfileItem
-                    title="Rate App"
+                    title={t("Rate App")}
                     icon="star"
                     iconColor="#FFFFFF"
                     iconBackground="#F59E0B"
@@ -324,7 +344,7 @@ export default function ProfileScreen() {
                 />
 
                 <ProfileItem
-                    title="Feedback"
+                    title={t("Feedback")}
                     icon="mail"
                     iconColor="#FFFFFF"
                     iconBackground="#3B82F6"
@@ -333,9 +353,9 @@ export default function ProfileScreen() {
             </ProfileSection>
 
             {/* Data */}
-            <ProfileSection title="Data">
+            <ProfileSection title={t("Data")}>
                 <ProfileItem
-                    title="Reset all data"
+                    title={t("Reset all data")}
                     icon="trash"
                     iconColor="#FFFFFF"
                     iconBackground="#EF4444"
@@ -357,7 +377,7 @@ export default function ProfileScreen() {
                     className="text-xs"
                     style={{ color: theme.textMuted }}
                 >
-                    Version 1.0.0 (Function)
+                    {t("Version 1.0.0 (Function)")}
                 </Text>
             </View>
         </ScrollView>

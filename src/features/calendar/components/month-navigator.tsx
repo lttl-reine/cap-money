@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { Pressable, Text, View } from 'react-native';
@@ -12,13 +13,14 @@ type MonthNavigatorProps = {
 export const MonthNavigator = ({
     month, onChange, period = 'month' }: MonthNavigatorProps
 ) => {
+    const { locale } = useLanguage();
     const { theme } = useTheme();
     const yearly = period === 'year';
     const changeMonth = (delta: number) =>
         onChange(new Date(month.getFullYear(), month.getMonth() + delta * (yearly ? 12 : 1), 1));
     const monthTitle = yearly
         ? String(month.getFullYear())
-        : `Tháng ${month.getMonth() + 1} ${month.getFullYear()}`;
+        : month.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 
     return (
         <View className='flex-row items-center justify-between'>

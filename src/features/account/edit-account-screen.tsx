@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { colorPalette as palette } from '@/theme/color-palette';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -29,6 +30,7 @@ function close() {
 }
 
 export default function EditAccountScreen({ id }: { id: string }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const query = useAccounts();
     const account = query.data?.find(item => item.id === id);
@@ -36,10 +38,10 @@ export default function EditAccountScreen({ id }: { id: string }) {
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <RefreshNotice queries={query.data ? [query] : []} />
             {account ? <AccountForm id={account.id} account={account} /> : <>
-                <Pressable className="p-4" accessibilityLabel="Close" onPress={close}>
+                <Pressable className="p-4" accessibilityLabel={t("Close")} onPress={close}>
                     <AppIcon name="x" color={theme.text} />
                 </Pressable>
-                {query.data ? <Text className="p-4" style={{ color: theme.text }}>Account unavailable</Text>
+                {query.data ? <Text className="p-4" style={{ color: theme.text }}>{t("Account unavailable")}</Text>
                     : <QueryState queries={[query]} />}
             </>}
         </SafeAreaView>
@@ -62,6 +64,7 @@ export function CreateAccountScreen() {
 }
 
 function AccountForm({ account, id }: { account: CreateAccountData; id?: string }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const [original] = useState(account);
     const [draft, setDraft] = useState(account);
@@ -83,9 +86,9 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
 
     async function save() {
         if (saving.current) return;
-        if (!draft.name.trim()) return setError('Enter an account name.');
+        if (!draft.name.trim()) return setError(t("Enter an account name."));
         if (!unchanged && amount === null) {
-            return setError('Enter a whole amount, for example 55.550.');
+            return setError(t("Enter a whole amount, for example 55.550."));
         }
         const changes: UpdateAccountData = {};
         if (draft.name !== original.name) changes.name = draft.name.trim();
@@ -104,7 +107,7 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
             close();
         } catch {
             saving.current = false;
-            setError('Could not save this account. Please try again.');
+            setError(t("Could not save this account. Please try again."));
         }
     }
 
@@ -113,25 +116,25 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
     return (
         <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <View className="flex-row items-center px-4 py-2 gap-4" style={{ backgroundColor: theme.surface }}>
-                <Pressable accessibilityLabel="Close" disabled={pending} hitSlop={10} onPress={close}>
+                <Pressable accessibilityLabel={t("Close")} disabled={pending} hitSlop={10} onPress={close}>
                     <AppIcon name="x" size={24} color={theme.text} />
                 </Pressable>
-                <Text className="flex-1 text-xl font-semibold" style={{ color: theme.text }}>{id ? 'Edit Account' : 'Create Account'}</Text>
+                <Text className="flex-1 text-xl font-semibold" style={{ color: theme.text }}>{id ? t("Edit Account") : t("Create Account")}</Text>
                 <Pressable accessibilityRole="button" className="py-3" disabled={pending} onPress={save}>
                     {pending ? <ActivityIndicator color={theme.primary} /> :
-                        <Text className="font-bold" style={{ color: theme.primary }}>{id ? 'Save' : 'Create'}</Text>}
+                        <Text className="font-bold" style={{ color: theme.primary }}>{id ? t("Save") : t("Create")}</Text>}
                 </Pressable>
             </View>
             {!!error && <Text accessibilityRole="alert" className="px-4 pt-3" style={{ color: theme.danger }}>{error}</Text>}
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pt-6 pb-10"
                 pointerEvents={pending ? 'none' : 'auto'}>
                 <View>
-                    <TextInput accessibilityLabel="Account Name" value={draft.name}
+                    <TextInput accessibilityLabel={t("Account Name")} value={draft.name}
                         onChangeText={name => setDraft({ ...draft, name })}
                         className="rounded-xl border px-4 text-base" style={[field, { minHeight: 56 }]} />
-                    <Text className="absolute -top-2 left-3 px-1 text-xs" style={label}>Account Name</Text>
+                    <Text className="absolute -top-2 left-3 px-1 text-xs" style={label}>{t("Account Name")}</Text>
                 </View>
-                <Text className="mt-5 mb-3 font-medium" style={{ color: theme.text }}>Icon</Text>
+                <Text className="mt-5 mb-3 font-medium" style={{ color: theme.text }}>{t("Icon")}</Text>
                 <View className="flex-row flex-wrap -mx-1">
                     {choices.map(icon => {
                         const active = icon === draft.icon;
@@ -148,7 +151,7 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
                         );
                     })}
                 </View>
-                <Text className="mt-4 mb-3 font-medium" style={{ color: theme.text }}>Color</Text>
+                <Text className="mt-4 mb-3 font-medium" style={{ color: theme.text }}>{t("Color")}</Text>
                 <View className="flex-row flex-wrap -mx-1">
                     {colors.map(colorHex => (
                         <Pressable key={colorHex} accessibilityRole="button" accessibilityLabel={colorHex}
@@ -163,22 +166,22 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
                     ))}
                 </View>
                 <View className="mt-6 flex-row items-center border rounded-xl px-4" style={field}>
-                    <TextInput accessibilityLabel="Initial Balance" className="flex-1 text-base"
+                    <TextInput accessibilityLabel={t("Initial Balance")} className="flex-1 text-base"
                         style={{ color: theme.text, minHeight: 56 }} keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'numeric'}
                         onFocus={() => setEditing(true)} onBlur={() => setEditing(false)}
                         value={!editing && amount !== null && dong ? amount.toLocaleString('vi-VN') : balance}
                         onChangeText={setBalance} />
                     <Text style={{ color: theme.textMuted }}>{dong ? '₫' : currency}</Text>
-                    <Text className="absolute -top-2 left-3 px-1 text-xs" style={label}>Initial Balance</Text>
+                    <Text className="absolute -top-2 left-3 px-1 text-xs" style={label}>{t("Initial Balance")}</Text>
                 </View>
                 <Text className="mx-4 mt-2 text-xs" style={{ color: theme.textMuted }}>
-                    Enter the balance to display for this account. Recording transactions won’t change this amount.
+                    {t("Enter the balance to display for this account. Recording transactions won’t change this amount.")}
                 </Text>
-                <Text className="mt-5 mb-1 font-medium" style={{ color: theme.text }}>Currency</Text>
+                <Text className="mt-5 mb-1 font-medium" style={{ color: theme.text }}>{t("Currency")}</Text>
                 <View className="flex-row items-center gap-3 p-4 mt-4 rounded-xl" style={{ backgroundColor: theme.surface }}>
                     {dong && <Text className="text-xl">🇻🇳</Text>}
                     <View>
-                        <Text className="text-base font-medium" style={{ color: theme.text }}>{dong ? 'Vietnamese Dong' : currency}</Text>
+                        <Text className="text-base font-medium" style={{ color: theme.text }}>{dong ? t("Vietnamese Dong") : currency}</Text>
                         {dong && <Text style={{ color: theme.textMuted }}>VND (₫)</Text>}
                     </View>
                 </View>
@@ -186,12 +189,12 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
                     <View key={key} className="flex-row items-center gap-2 px-4 py-3 mt-4 rounded-xl"
                         style={{ backgroundColor: theme.surface, minHeight: 64 }}>
                         <View className="flex-1">
-                            <Text className="text-base font-medium" style={{ color: theme.text }}>{title}</Text>
+                            <Text className="text-base font-medium" style={{ color: theme.text }}>{t(title)}</Text>
                             {key === 'includeInTotal' && <Text className="text-xs" style={{ color: theme.textMuted }}>
-                                Include this balance in your total balance
+                                {t("Include this balance in your total balance")}
                             </Text>}
                         </View>
-                        <Switch accessibilityLabel={title} value={!!draft[key]}
+                        <Switch accessibilityLabel={t(title)} value={!!draft[key]}
                             trackColor={{ true: theme.primary, false: theme.surfaceStrong }}
                             onValueChange={value => setDraft({ ...draft, [key]: value })} />
                     </View>

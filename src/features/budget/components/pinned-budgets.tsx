@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
@@ -15,6 +16,7 @@ export function PinnedBudgets({ transactions, categories }: {
     transactions: Transaction[];
     categories: Category[];
 }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const query = useBudgets();
     const pinned = query.data?.filter(item => item.isPinned === true);
@@ -24,7 +26,7 @@ export function PinnedBudgets({ transactions, categories }: {
         <View className="mx-4 mt-3 gap-2">
             {query.isError && (
                 <Pressable onPress={() => void query.refetch()} className="py-2">
-                    <Text style={{ color: theme.danger }}>Không thể tải ngân sách đã ghim. Thử lại</Text>
+                    <Text style={{ color: theme.danger }}>{t("Could not load pinned budgets. Retry")}</Text>
                 </Pressable>
             )}
             {pinned?.map(budget => {

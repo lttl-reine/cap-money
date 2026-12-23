@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -29,6 +30,7 @@ export default function TransactionDetailScreen() {
 }
 
 function TransactionDetail({ id }: { id: string }) {
+    const { t, locale } = useLanguage();
     const { theme } = useTheme();
     const accounts = useAccounts();
     const categories = useCategories();
@@ -64,7 +66,7 @@ function TransactionDetail({ id }: { id: string }) {
             await action.mutateAsync({ type: 'photo', jpeg });
             action.reset();
         } catch {
-            setError('Could not attach the photo. Check photo access and your connection, then try again.');
+            setError(t("Could not attach the photo. Check photo access and your connection, then try again."));
         } finally {
             setPicking(false);
         }
@@ -78,7 +80,7 @@ function TransactionDetail({ id }: { id: string }) {
             await action.mutateAsync({ type: 'delete' });
             close();
         } catch {
-            setError('Could not delete this transaction. Please try again.');
+            setError(t("Could not delete this transaction. Please try again."));
         }
     }
 
@@ -88,8 +90,8 @@ function TransactionDetail({ id }: { id: string }) {
     if (!item) {
         return (
             <SafeAreaView className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
-                <Text style={{ color: theme.text }}>Transaction unavailable</Text>
-                <Pressable className="p-4" onPress={close}><Text style={{ color: theme.primary }}>Close</Text></Pressable>
+                <Text style={{ color: theme.text }}>{t("Transaction unavailable")}</Text>
+                <Pressable className="p-4" onPress={close}><Text style={{ color: theme.primary }}>{t("Close")}</Text></Pressable>
             </SafeAreaView>
         );
     }
@@ -108,24 +110,24 @@ function TransactionDetail({ id }: { id: string }) {
             <ScrollView alwaysBounceVertical refreshControl={refreshControl} contentContainerStyle={{ flexGrow: 1, padding: 12, paddingBottom: 24 }}>
                 <View className="flex-row items-center justify-between mx-1">
                     <View className="flex-row rounded-full px-1" style={surface}>
-                        <Pressable accessibilityLabel="Transaction options" accessibilityRole="button"
+                        <Pressable accessibilityLabel={t("Transaction options")} accessibilityRole="button"
                             disabled={busy} className="p-3" onPress={() => setDialog('menu')}>
                             <AppIcon name="more" size={22} color={theme.text} />
                         </Pressable>
-                        <Pressable accessibilityLabel={photo ? 'Replace photo' : 'Add photo'} accessibilityRole="button"
+                        <Pressable accessibilityLabel={photo ? t("Replace photo") : t("Add photo")} accessibilityRole="button"
                             disabled={busy} className="p-3" onPress={pickPhoto}>
                             {picking ? <ActivityIndicator color={theme.primary} /> :
                                 <AppIcon name="image" size={20} color={theme.text} />}
                         </Pressable>
                     </View>
-                    <Pressable accessibilityLabel="Close" className="rounded-full p-3" style={surface}
+                    <Pressable accessibilityLabel={t("Close")} className="rounded-full p-3" style={surface}
                         disabled={busy} onPress={close}>
                         <AppIcon name="x" size={21} color={theme.text} />
                     </Pressable>
                 </View>
                 <View className="flex-row items-center self-center gap-2 px-4 py-3 my-5 rounded-full" style={surface}>
                     <AppIcon name="calendar" size={16} color={theme.textMuted} />
-                    <Text style={{ color: theme.textMuted }}>{formatCreatedAt(item.date)}</Text>
+                    <Text style={{ color: theme.textMuted }}>{formatCreatedAt(item.date, locale)}</Text>
                 </View>
                 {!!error && <Text accessibilityRole="alert" className="mb-3" style={{ color: theme.danger }}>{error}</Text>}
                 <View className="self-center items-center justify-between overflow-hidden p-4"
@@ -135,7 +137,7 @@ function TransactionDetail({ id }: { id: string }) {
                     <View className="flex-row justify-center gap-2">
                         {[
                             { label: category?.name || item.category, glyph: icon, color: '#29764E' },
-                            { label: account?.name || 'Unknown account', glyph: accountIcon, color: '#416B56' },
+                            { label: account?.name || t("Unknown account"), glyph: accountIcon, color: '#416B56' },
                         ].map(({ label, glyph, color }, index) => (
                             <View key={index} className="flex-row items-center rounded-full px-3 py-2 gap-2"
                                 style={{ maxWidth: '48%', backgroundColor: color }}>
@@ -155,7 +157,7 @@ function TransactionDetail({ id }: { id: string }) {
                     </View>
                 </View>
                 {!!item.note && <Text className="mt-4 text-center" style={{ color: theme.text }}>{item.note}</Text>}
-                {!!item.photoPath && !photo && <Text className="mt-3 text-center" style={{ color: theme.textMuted }}>Photo unavailable</Text>}
+                {!!item.photoPath && !photo && <Text className="mt-3 text-center" style={{ color: theme.textMuted }}>{t("Photo unavailable")}</Text>}
                 <View className="flex-1 min-h-8" />
                 {position !== null && <View className="self-center flex-row items-center gap-2 rounded-full px-4 py-2"
                     style={{ backgroundColor: theme.surfaceStrong }}>
@@ -164,7 +166,7 @@ function TransactionDetail({ id }: { id: string }) {
                 </View>}
             </ScrollView>
             <Modal transparent animationType="fade" visible={!!dialog} onRequestClose={() => setDialog(null)}>
-                <Pressable accessibilityLabel="Dismiss" className="absolute inset-0 bg-black/50" onPress={() => setDialog(null)} />
+                <Pressable accessibilityLabel={t("Dismiss")} className="absolute inset-0 bg-black/50" onPress={() => setDialog(null)} />
                 <SafeAreaView pointerEvents="box-none" className="flex-1 justify-end p-4">
                     <View className="p-3 mb-4 rounded-3xl" style={surface}>
                         {dialog === 'menu' ? <>
@@ -173,23 +175,23 @@ function TransactionDetail({ id }: { id: string }) {
                                 router.push({ pathname: '/transaction/create', params: { editId: id } });
                             }}>
                                 <AppIcon name="pencil" color={theme.text} />
-                                <Text className="text-lg" style={{ color: theme.text }}>Edit</Text>
+                                <Text className="text-lg" style={{ color: theme.text }}>{t("Edit")}</Text>
                             </Pressable>
                             <Pressable className="flex-row items-center gap-3 p-4" onPress={() => setDialog('delete')}>
                                 <AppIcon name="trash" color={theme.danger} />
-                                <Text className="text-lg" style={{ color: theme.danger }}>Delete</Text>
+                                <Text className="text-lg" style={{ color: theme.danger }}>{t("Delete")}</Text>
                             </Pressable>
                         </> : <>
-                            <Text className="p-4 text-lg font-semibold" style={{ color: theme.text }}>Delete this transaction?</Text>
+                            <Text className="p-4 text-lg font-semibold" style={{ color: theme.text }}>{t("Delete this transaction?")}</Text>
                             <Text className="px-4" style={{ color: theme.textMuted }}>
                                 {item.category} · {formatCurrency(item.amount)}. This cannot be undone.
                             </Text>
                             <View className="flex-row justify-end mt-3">
                                 <Pressable className="p-4" onPress={() => setDialog(null)}>
-                                    <Text style={{ color: theme.text }}>Cancel</Text>
+                                    <Text style={{ color: theme.text }}>{t("Cancel")}</Text>
                                 </Pressable>
                                 <Pressable disabled={busy} className="p-4" onPress={remove}>
-                                    <Text className="font-bold" style={{ color: theme.danger }}>Delete</Text>
+                                    <Text className="font-bold" style={{ color: theme.danger }}>{t("Delete")}</Text>
                                 </Pressable>
                             </View>
                         </>}

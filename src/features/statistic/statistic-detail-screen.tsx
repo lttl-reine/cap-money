@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { FlatList, Image, Pressable, ScrollView, Text, View } from 'react-native';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export default function StatisticDetailScreen({ id, accountId, range, type }: Props) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const transactions = useTransactions();
     const categories = useCategories();
@@ -52,10 +54,10 @@ export default function StatisticDetailScreen({ id, accountId, range, type }: Pr
                                 <Text className="text-3xl font-bold" style={{ color: type === 'INCOME' ? theme.success : theme.danger }}>
                                     {formatCurrency(group.amount)}
                                 </Text>
-                                <Text style={{ color: theme.textMuted }}>{group.percentage}% of {type === 'INCOME' ? 'income' : 'expenses'}</Text>
+                                <Text style={{ color: theme.textMuted }}>{group.percentage}{t("% of")} {t(type === 'INCOME' ? 'income' : 'expenses')}</Text>
                             </View>
                             {photos.length > 0 && <>
-                                <Text className="font-bold" style={{ color: theme.text }}>Photos</Text>
+                                <Text className="font-bold" style={{ color: theme.text }}>{t("Photos")}</Text>
                                 <ScrollView horizontal className="my-4">
                                     {photos.map(item => (
                                         <Pressable key={item.id} onPress={() => open(item.id)}>
@@ -64,11 +66,11 @@ export default function StatisticDetailScreen({ id, accountId, range, type }: Pr
                                     ))}
                                 </ScrollView>
                             </>}
-                            <Text className="font-bold" style={{ color: theme.text }}>All transactions ({rows.length})</Text>
+                            <Text className="font-bold" style={{ color: theme.text }}>{t("All transactions (")}{rows.length})</Text>
                         </>}
                     </View>
                 }
-                ListEmptyComponent={<Text className="mt-6" style={{ color: theme.text }}>Không có giao dịch</Text>}
+                ListEmptyComponent={<Text className="mt-6" style={{ color: theme.text }}>{t("No transactions")}</Text>}
                 renderItem={({ item }) => (
                     <Pressable onPress={() => open(item.id)}>
                         <TransactionRow income={type === 'INCOME'} name={item.note || group?.name || item.category} icon={icon}

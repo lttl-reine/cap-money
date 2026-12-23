@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import {
@@ -43,6 +44,7 @@ export function CategoryActionMenu({
     onEdit,
     onDelete,
 }: CategoryActionMenuProps) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -111,7 +113,7 @@ export function CategoryActionMenu({
                             className="flex-row items-center gap-3 px-3 py-2.5 rounded-lg"
                         >
                             <AppIcon name="pencil" size={17} color={theme.text} />
-                            <Text style={{ color: theme.text }}>Sửa</Text>
+                            <Text style={{ color: theme.text }}>{t("Edit")}</Text>
                         </Pressable>
 
                         {!category.isSystem && (
@@ -124,7 +126,7 @@ export function CategoryActionMenu({
                                     size={17}
                                     color={theme.danger}
                                 />
-                                <Text style={{ color: theme.danger }}>Xóa</Text>
+                                <Text style={{ color: theme.danger }}>{t("Delete")}</Text>
                             </Pressable>
                         )}
                     </View>

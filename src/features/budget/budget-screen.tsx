@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { FloatingButton } from '@/components/ui/floating-button';
@@ -16,6 +17,7 @@ type BudgetProp = {
     isLoading?: boolean
 }
 const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const refreshControl = usePullToRefresh('budgets', 'transactions', 'categories');
 
@@ -31,7 +33,7 @@ const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetPr
                         color: theme.text
                     }}
                     className="text-2xl font-bold my-12">
-                    Budgets
+                    {t("Budgets")}
                 </Text>
                 <View className="gap-4">
                     {budgets.map((item) => {
@@ -61,7 +63,7 @@ const BudgetScreen = ({ budgets, transactions, categories, isLoading }: BudgetPr
                     })}
                 </View>
             </ScrollView>
-            <FloatingButton label="Add Budget" href="/budget/create" />
+            <FloatingButton label={t("Add Budget")} href="/budget/create" />
         </View>
     );
 };

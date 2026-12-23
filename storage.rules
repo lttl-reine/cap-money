@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /cloud_backups/{backup}/transaction-photos/{transaction}/{file} {
+      function owner() {
+        return request.auth != null && request.auth.token.email_verified == true
+          && request.auth.token.firebase.sign_in_provider == 'google.com'
+          && firestore.get(/databases/(default)/documents/cloud_backups/$(backup)).data.ownerUid == request.auth.uid;
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner() && request.resource.contentType == 'image/jpeg';
+    }
+  }
+}

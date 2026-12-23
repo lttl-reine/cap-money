@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
@@ -14,6 +15,7 @@ export const TransactionFormActions = ({
     saving,
     onConfirm,
 }: TransactionFormActionsProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     return (
@@ -35,7 +37,7 @@ export const TransactionFormActions = ({
                     className="mt-1 text-xs"
                     style={{ color: theme.textMuted }}
                 >
-                    Cancel
+                    {t("Cancel")}
                 </Text>
             </View>
 

@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme-provider';
@@ -24,6 +25,7 @@ export default function AccountPage() {
 }
 
 function Accounts() {
+    const { t } = useLanguage();
     const accounts = useAccounts();
     const transactions = useTransactions();
     const remove = useDeleteAccount();
@@ -40,10 +42,10 @@ function Accounts() {
                 transactions={transactions.data}
                 isLoading={false}
                 onDeleteAccount={id => remove.mutate(id, {
-                    onError: () => Alert.alert('Không thể xóa tài khoản'),
+                    onError: () => Alert.alert(t("Could not delete the account")),
                 })}
                 onReorderAccounts={items => reorder.mutate(items, {
-                    onError: () => Alert.alert('Không thể lưu thứ tự tài khoản'),
+                    onError: () => Alert.alert(t("Could not save account order")),
                 })}
             />
         </>

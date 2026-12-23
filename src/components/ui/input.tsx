@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { ThemeColors } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
 import { useState } from 'react';
@@ -50,6 +51,7 @@ export function Input({
     onBlur,
     ...props
 }: InputProps) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const [isFocus, setIsFocus] = useState(false);
@@ -107,7 +109,7 @@ export function Input({
                         disabled={!isPassword && !onRightIconPress}
                         hitSlop={8}
                         accessibilityRole="button"
-                        accessibilityLabel={isPassword ? (isPasswordVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu') : undefined}
+                        accessibilityLabel={isPassword ? (isPasswordVisible ? t("Hide password") : t("Show password")) : undefined}
                     >
                         <AppIcon name={currentRightIcon} size={current.icon} color={theme.textMuted} />
                     </Pressable>

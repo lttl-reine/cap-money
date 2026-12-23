@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 
 import {
     CameraType,
@@ -28,6 +29,7 @@ import {
 import { useTheme } from '@/theme/theme-provider';
 
 export default function TransactionScreen() {
+    const { t } = useLanguage();
     const router = useRouter();
     const { theme } = useTheme();
 
@@ -106,7 +108,7 @@ export default function TransactionScreen() {
                 style={{ backgroundColor: theme.background }}
             >
                 <Text style={{ color: theme.text }} className="text-lg font-bold">
-                    Camera permission required
+                    {t("Camera permission required")}
                 </Text>
 
                 <Pressable
@@ -115,7 +117,7 @@ export default function TransactionScreen() {
                     style={{ backgroundColor: theme.primary }}
                 >
                     <Text className="text-white font-semibold">
-                        Grant Permission
+                        {t("Grant Permission")}
                     </Text>
                 </Pressable>
             </View>
@@ -216,7 +218,7 @@ export default function TransactionScreen() {
                             className="items-center gap-2"
                         >
                             <RotateCcw color="#FFFFFF" size={24} />
-                            <Text className="text-white text-xs">Retake</Text>
+                            <Text className="text-white text-xs">{t("Retake")}</Text>
                         </Pressable>
 
                         <Pressable
@@ -224,7 +226,7 @@ export default function TransactionScreen() {
                             className="w-16 h-16 rounded-full items-center justify-center"
                             style={{ backgroundColor: theme.primary }}
                         >
-                            <Text className="text-white font-bold">Use</Text>
+                            <Text className="text-white font-bold">{t("Use")}</Text>
                         </Pressable>
                     </View>
                 ) : (
@@ -247,13 +249,13 @@ export default function TransactionScreen() {
                     <ImagePlus color="#FFFFFF" size={20} />
 
                     <Text className="text-white font-semibold">
-                        Choose from Library
+                        {t("Choose from Library")}
                     </Text>
                 </Pressable>
 
                 <Pressable onPress={handleContinue}>
                     <Text className="text-white/60 text-sm">
-                        Skip Photo
+                        {t("Skip Photo")}
                     </Text>
                 </Pressable>
             </View>

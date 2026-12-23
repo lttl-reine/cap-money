@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Pressable, Text, View } from 'react-native';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
@@ -13,6 +14,7 @@ export function AccountTabs({ value, onChange }: {
     value: AccountTab;
     onChange: (tab: AccountTab) => void;
 }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     return (
         <View className="flex-row gap-2 px-4 pt-3 pb-3">
@@ -26,7 +28,7 @@ export function AccountTabs({ value, onChange }: {
                         style={{ backgroundColor: active ? theme.primary : theme.surfaceStrong }}>
                         <AppIcon name={icon} color={color} size={21} />
                         <Text adjustsFontSizeToFit numberOfLines={1} className="text-xs px-1"
-                            style={{ color, fontWeight: active ? '700' : '400' }}>{title}</Text>
+                            style={{ color, fontWeight: active ? '700' : '400' }}>{t(title)}</Text>
                     </Pressable>
                 );
             })}

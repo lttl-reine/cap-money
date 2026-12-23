@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { useTheme } from '@/theme/theme-provider';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -13,7 +14,7 @@ import { CalendarDay } from './calendar-day';
 import { MonthNavigator } from './month-navigator';
 import { SummaryRow, TransactionFilter } from './summary-row';
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 type CalendarGridProps = {
     accountId?: string | null;
@@ -23,6 +24,7 @@ type CalendarGridProps = {
 };
 
 export function CalendarGrid({ accountId, categories, transactions = [], onSelectDate }: CalendarGridProps) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const today = useMemo(() => new Date(), []);
@@ -99,8 +101,8 @@ export function CalendarGrid({ accountId, categories, transactions = [], onSelec
                 <View className='flex flex-row'>
                     <SegmentedControl
                         options={[
-                            { label: 'Day', value: 'income' },
-                            { label: 'Month', value: 'expense' },
+                            { label: t("Day"), value: 'income' },
+                            { label: t("Month"), value: 'expense' },
                         ]}
                         value={transactionType}
                         onChange={setTransactionType}
@@ -131,7 +133,7 @@ export function CalendarGrid({ accountId, categories, transactions = [], onSelec
                     {WEEKDAYS.map((day) => (
                         <View key={day} className="flex-1 items-center">
                             <Text style={{ color: theme.textMuted }} className="text-base">
-                                {day}
+                                {t(day)}
                             </Text>
                         </View>
                     ))}

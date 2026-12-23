@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { Chip } from "@/components/ui/chip";
 import { IconName, isValidIcon } from "@/components/ui/icons";
@@ -17,9 +18,9 @@ import { PercentageLabel } from "./components/percentage-label";
 import { getDateRange } from "./utils/statistic-date";
 import { filterTransactions, getCategoryStatistics, getTransactionSummary } from "./utils/statistic-utils";
 const navOptions = [
-    { label: 'Tháng', value: 'month' },
-    { label: 'Năm', value: 'year' },
-    { label: 'Tất cả', value: 'all' },
+    { label: 'Month', value: 'month' },
+    { label: 'Year', value: 'year' },
+    { label: 'All', value: 'all' },
 ] as const;
 
 type Period = typeof navOptions[number]['value'];
@@ -31,6 +32,7 @@ type StatisticProp = {
     isLoading?: boolean
 }
 const StatisticScreen = ({ accounts, transactions, categories, isLoading }: StatisticProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const refreshControl = usePullToRefresh('accounts', 'transactions', 'categories');
     const [selectedPeriod, setSelectedPeriod] = useState<Period>('month');
@@ -93,7 +95,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
             contentContainerClassName="px-4 pb-8"
         >
             <SegmentedControl
-                options={navOptions}
+                options={navOptions.map(item => ({ ...item, label: t(item.label) }))}
                 value={selectedPeriod}
                 onChange={setSelectedPeriod}
                 size="lg"
@@ -112,7 +114,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                 contentContainerClassName="gap-3"
             >
                 <Chip
-                    label="All"
+                    label={t("All")}
                     variant="outlined"
                     size="md"
                     leftIcon="gallery"
@@ -159,7 +161,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                         centerLabelComponent={() => (
                             <View className="items-center justify-center" style={{ width: 140 }}>
                                 <Text style={{ color: theme.textMuted }}>
-                                    {metric === 'income' ? 'Income' : 'Expense'}
+                                    {metric === 'income' ? t("Income") : t("Expense")}
                                 </Text>
                                 <Text numberOfLines={1} adjustsFontSizeToFit className="text-lg font-bold"
                                     style={{ color: metric === 'income' ? theme.success : theme.danger }}>
@@ -170,7 +172,7 @@ const StatisticScreen = ({ accounts, transactions, categories, isLoading }: Stat
                     />
                 ) : (
                     <Text className="py-8" style={{ color: theme.textMuted }}>
-                        {metric === 'income' ? 'Không có khoản thu' : 'Không có khoản chi'}
+                        {metric === 'income' ? t("No income") : t("No expenses")}
                     </Text>
                 )}
             </View>

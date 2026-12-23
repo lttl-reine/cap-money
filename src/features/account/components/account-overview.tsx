@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { AppIcon } from '@/components/ui/icons'
 import { MonthNavigator } from '@/features/calendar/components/month-navigator'
 import { useTheme } from '@/theme/theme-provider'
@@ -19,6 +20,7 @@ export const AccountOverview = ({
     month,
     onMonthChange,
 }: AccountOverviewProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     return (
@@ -34,7 +36,7 @@ export const AccountOverview = ({
             {/* Total balance */}
             <View className="items-center mt-8">
                 <Text style={{ color: theme.textMuted }}>
-                    Tổng số dư
+                    {t("Total Balance")}
                 </Text>
 
                 <Text
@@ -51,7 +53,7 @@ export const AccountOverview = ({
                     <View className="flex-row items-center gap-2">
                         <AppIcon name="downLeft" color={theme.success} size={16} />
                         <Text style={{ color: theme.textMuted }} className="text-sm">
-                            Thu nhập
+                            {t("Income")}
                         </Text>
                     </View>
 
@@ -65,7 +67,7 @@ export const AccountOverview = ({
                     <View className="flex-row items-center gap-2">
                         <AppIcon name="upRight" color={theme.danger} size={16} />
                         <Text style={{ color: theme.textMuted }} className="text-sm">
-                            Chi tiêu
+                            {t("Expense")}
                         </Text>
                     </View>
 
@@ -79,7 +81,7 @@ export const AccountOverview = ({
                     <View className="flex-row items-center gap-2">
                         <AppIcon name="piggyBank" color={theme.text} size={16} />
                         <Text style={{ color: theme.textMuted }} className="text-sm">
-                            Tiết kiệm
+                            {t("Savings")}
                         </Text>
                     </View>
 

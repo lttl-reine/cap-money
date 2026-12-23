@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { formatCurrency } from '@/utils/format-currency';
@@ -12,6 +13,7 @@ export const BalanceCard = (
         totalBalance = 0,
         bankBalance,
     }: BalanceCardProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     return (
         <View
@@ -27,7 +29,7 @@ export const BalanceCard = (
                         color: theme.text
                     }}
                     className='text-xs'>
-                    Total Balance
+                    {t("Total Balance")}
                 </Text>
                 <View className='flex-row items-center gap-2'>
                     <Text
@@ -48,7 +50,7 @@ export const BalanceCard = (
                         color: theme.text
                     }}
                     className='text-xs'>
-                    Bank
+                    {t('Bank')}
                 </Text>
                 <View className='flex-row items-center gap-2'>
                     <Text

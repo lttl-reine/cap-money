@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Button } from '@/components/ui/button';
 import { AppIcon, IconName } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -43,6 +44,7 @@ export const CreateCategoryModal = ({
     onCreate,
     onUpdate,
 }: CreateCategoryModalProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const { height: windowHeight } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -65,7 +67,7 @@ export const CreateCategoryModal = ({
         const trimmedName = name.trim();
 
         if (!trimmedName) {
-            setError('Vui lòng nhập tên danh mục.');
+            setError(t("Enter a category name."));
             return;
         }
 
@@ -91,8 +93,8 @@ export const CreateCategoryModal = ({
             console.error('Failed to save category:', err);
             setError(
                 isEdit
-                    ? 'Không thể cập nhật danh mục. Vui lòng thử lại.'
-                    : 'Không thể tạo danh mục. Vui lòng thử lại.',
+                    ? t("Could not update category. Try again.")
+                    : t("Could not create category. Try again."),
             );
         } finally {
             setLoading(false);
@@ -136,7 +138,7 @@ export const CreateCategoryModal = ({
                                 className="text-xl font-bold"
                                 style={{ color: theme.text }}
                             >
-                                {isEdit ? 'Sửa danh mục' : 'Tạo danh mục'}
+                                {isEdit ? t("Edit category") : t("Create category")}
                             </Text>
 
                             <Pressable onPress={onClose} disabled={loading}>
@@ -158,13 +160,13 @@ export const CreateCategoryModal = ({
                                 className="font-semibold mb-2"
                                 style={{ color: theme.text }}
                             >
-                                Tên danh mục
+                                {t("Category name")}
                             </Text>
 
                             <TextInput
                                 value={name}
                                 onChangeText={setName}
-                                placeholder="Nhập tên danh mục"
+                                placeholder={t("Enter category name")}
                                 placeholderTextColor={theme.textMuted}
                                 maxLength={30}
                                 style={{
@@ -180,13 +182,13 @@ export const CreateCategoryModal = ({
                                 className="font-semibold mb-2"
                                 style={{ color: theme.text }}
                             >
-                                Loại giao dịch
+                                {t("Transaction type")}
                             </Text>
                             {/* select type */}
                             <SegmentedControl
                                 options={[
-                                    { label: 'Thu nhập', value: 'INCOME' },
-                                    { label: 'Chi tiêu', value: 'EXPENSE' },
+                                    { label: t("Income"), value: 'INCOME' },
+                                    { label: t("Expense"), value: 'EXPENSE' },
                                 ]}
                                 value={type}
                                 onChange={setType}
@@ -199,7 +201,7 @@ export const CreateCategoryModal = ({
                                 className="font-semibold mb-2"
                                 style={{ color: theme.text }}
                             >
-                                Màu sắc
+                                {t("Color")}
                             </Text>
                             {/* list colors */}
                             <ScrollView
@@ -235,7 +237,7 @@ export const CreateCategoryModal = ({
                                 className="font-semibold mb-2 mt-3"
                                 style={{ color: theme.text }}
                             >
-                                Biểu tượng
+                                {t("Icon")}
                             </Text>
                             {/* list icons */}
                             <ScrollView
@@ -291,10 +293,10 @@ export const CreateCategoryModal = ({
                         <Button
                             title={
                                 loading
-                                    ? 'Đang lưu...'
+                                    ? t("Saving...")
                                     : isEdit
-                                        ? 'Lưu thay đổi'
-                                        : 'Tạo danh mục'
+                                        ? t("Save Changes")
+                                        : t("Create category")
                             }
                             variant="primary"
                             size="lg"

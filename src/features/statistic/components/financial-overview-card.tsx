@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { useTheme } from '@/theme/theme-provider';
 import { formatCurrency } from '@/utils/format-currency';
 import { Text, View } from 'react-native';
@@ -11,6 +12,7 @@ export const FinancialOverviewCard = (
     {
         balance = 0, income, expense
     }: BalanceCardProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     return (
         <View
@@ -25,7 +27,7 @@ export const FinancialOverviewCard = (
                         color: theme.textMuted
                     }}
                     className='text-xs'>
-                    Net income
+                    {t("Net income")}
                 </Text>
                 <View className='flex-row items-center gap-2'>
                     <Text
@@ -43,7 +45,7 @@ export const FinancialOverviewCard = (
                         color: theme.text
                     }}
                     className='text-xs'>
-                    Savings rate
+                    {t("Savings rate")}
                 </Text>
                 <View className='flex-row items-center justify-end gap-2'>
                     <Text

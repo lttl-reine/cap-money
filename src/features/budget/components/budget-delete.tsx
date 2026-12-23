@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { ActivityIndicator, Alert, Platform, Pressable } from 'react-native';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
@@ -5,17 +6,18 @@ import { useDeleteBudget } from '../hooks/use-delete-budget';
 import type { Budget } from '../types/budget.type';
 
 export function BudgetDelete({ budget }: { budget: Budget }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const remove = useDeleteBudget();
 
     function confirmDelete() {
-        const title = 'Delete “' + budget.name + '”?';
-        const message = 'This cannot be undone. Your transactions will be kept.';
+        const title = t('Delete “{name}”?', { name: budget.name });
+        const message = t("This cannot be undone. Your transactions will be kept.");
         const submit = () => remove.mutate(budget.id, {
             onError: () => {
-                const error = 'Could not delete this budget. Please try again.';
+                const error = t("Could not delete this budget. Please try again.");
                 if (Platform.OS === 'web') window.alert(error);
-                else Alert.alert('Delete failed', error);
+                else Alert.alert(t("Delete failed"), error);
             },
         });
         if (Platform.OS === 'web') {
@@ -23,15 +25,15 @@ export function BudgetDelete({ budget }: { budget: Budget }) {
             return;
         }
         Alert.alert(title, message, [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Delete', style: 'destructive', onPress: submit },
+            { text: t("Cancel"), style: 'cancel' },
+            { text: t("Delete"), style: 'destructive', onPress: submit },
         ], { cancelable: true });
     }
 
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={'Delete ' + budget.name}
+            accessibilityLabel={t('Delete') + ' ' + budget.name}
             accessibilityState={{ busy: remove.isPending, disabled: remove.isPending }}
             className="h-10 w-10 items-center justify-center"
             onPress={event => {

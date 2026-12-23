@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { InvalidRoute } from '@/components/ui/invalid-route';
 import { isDocumentId } from '@/utils/route-params';
 import { useTransactionById } from '@/features/transaction/hooks/use-transaction-by-id';
@@ -20,6 +21,7 @@ export default function TransactionCreatePage() {
 }
 
 function TransactionForm({ id }: { id: string }) {
+    const { t } = useLanguage();
     const existing = useTransactionById(id);
     const update = useTransactionAction(id);
     const accounts = useAccounts();
@@ -48,7 +50,7 @@ function TransactionForm({ id }: { id: string }) {
             );
 
             if (!selectedCategory) {
-                throw new Error('Category not found');
+                throw new Error(t("Category not found"));
             }
 
             const values = {
@@ -70,7 +72,7 @@ function TransactionForm({ id }: { id: string }) {
 
         } catch {
             saving.current = false;
-            Alert.alert('Không thể lưu giao dịch. Vui lòng thử lại.');
+            Alert.alert(t("Could not save the transaction. Try again."));
         }
     };
 

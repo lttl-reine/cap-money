@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView,
@@ -22,6 +23,7 @@ function close() {
 function AccountChoice({ account, label, onPress }: {
     account?: Account; label: string; onPress: () => void;
 }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const color = normalizeColor(account?.colorHex || theme.primary).slice(0, 7);
     return (
@@ -33,7 +35,7 @@ function AccountChoice({ account, label, onPress }: {
                 <Text className="text-xs" style={{ color: theme.textMuted }}>{label}</Text>
                 <View className="flex-row items-center gap-1">
                     <Text numberOfLines={1} className="shrink text-base font-semibold" style={{ color: theme.text }}>
-                        {account?.name ?? 'Select'}
+                        {account?.name ?? t("Select")}
                     </Text>
                     <Text className="text-xs px-1 rounded" style={{ backgroundColor: theme.surfaceStrong, color: theme.textMuted }}>VND</Text>
                 </View>
@@ -46,6 +48,7 @@ function AccountChoice({ account, label, onPress }: {
 }
 
 export default function TransferScreen() {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const query = useAccounts();
     const transfer = useTransfer();
@@ -88,12 +91,12 @@ export default function TransferScreen() {
     return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <View className="flex-row items-center px-4 py-3">
-                <Pressable accessibilityLabel="Close" disabled={transfer.isPending} onPress={close}
+                <Pressable accessibilityLabel={t("Close")} disabled={transfer.isPending} onPress={close}
                     className="h-11 w-11 rounded-full items-center justify-center" style={{ backgroundColor: theme.surfaceStrong }}>
                     <AppIcon name="x" color={theme.textMuted} size={20} />
                 </Pressable>
                 <Text adjustsFontSizeToFit numberOfLines={1} className="flex-1 text-center text-base font-bold"
-                    style={{ color: theme.text }}>Transfer between accounts</Text>
+                    style={{ color: theme.text }}>{t("Transfer between accounts")}</Text>
                 <View className="w-11" />
             </View>
             {!query.data ? <QueryState queries={[query]} /> :
@@ -103,21 +106,21 @@ export default function TransferScreen() {
                         contentContainerClassName="px-4 pb-4 gap-3" contentContainerStyle={{ flexGrow: 1 }}>
                         <View className="rounded-3xl py-5 px-4 items-center" style={surface}>
                             <View className="flex-row items-center">
-                                <TextInput accessibilityLabel="Transfer amount" keyboardType="number-pad" value={input}
+                                <TextInput accessibilityLabel={t("Transfer amount")} keyboardType="number-pad" value={input}
                                     onChangeText={setInput} placeholder="0" placeholderTextColor={theme.textMuted}
                                     className="flex-1 px-7 py-2 text-center text-4xl" style={{ color: theme.text }} />
                                 <Text className="absolute right-4 text-xl" style={muted}>₫</Text>
                             </View>
                             <View className="flex-row items-center gap-2 mt-2">
                                 <View className="w-2 h-2 rounded-full" style={{ backgroundColor: theme.success }} />
-                                <Text style={muted}>Available: {from ? formatCurrency(from.initialBalance) : '—'}</Text>
+                                <Text style={muted}>{t("Available:")} {from ? formatCurrency(from.initialBalance) : '—'}</Text>
                             </View>
                         </View>
                         <View className="rounded-3xl px-4 py-3" style={surface}>
-                            <AccountChoice account={from} label="From Account" onPress={() => setPicker('from')} />
+                            <AccountChoice account={from} label={t("From Account")} onPress={() => setPicker('from')} />
                             <View className="items-center justify-center my-1">
                                 <View className="absolute left-6 h-6 w-px" style={{ backgroundColor: theme.borderFocus }} />
-                                <Pressable accessibilityLabel="Swap accounts" accessibilityRole="button" disabled={!from || !to}
+                                <Pressable accessibilityLabel={t("Swap accounts")} accessibilityRole="button" disabled={!from || !to}
                                     onPress={() => from && to && setPair([to.id, from.id])}
                                     className="w-11 h-11 rounded-full items-center justify-center"
                                     style={{ backgroundColor: theme.surfaceStrong }}>
@@ -126,29 +129,29 @@ export default function TransferScreen() {
                                     </View>
                                 </Pressable>
                             </View>
-                            <AccountChoice account={to} label="To Account" onPress={() => setPicker('to')} />
+                            <AccountChoice account={to} label={t("To Account")} onPress={() => setPicker('to')} />
                         </View>
-                        {accounts.length < 2 ? <Text style={{ color: theme.warning }}>Two VND accounts with valid balances are required.</Text>
-                            : !!input && !valid ? <Text style={{ color: theme.danger }}>Select two accounts and enter a positive whole VND amount.</Text>
+                        {accounts.length < 2 ? <Text style={{ color: theme.warning }}>{t("Two VND accounts with valid balances are required.")}</Text>
+                            : !!input && !valid ? <Text style={{ color: theme.danger }}>{t("Select two accounts and enter a positive whole VND amount.")}</Text>
                             : valid && from && amount && from.initialBalance < amount ?
-                                <Text style={{ color: theme.warning }}>Source balance after transfer: {formatCurrency(from.initialBalance - amount)}</Text> : null}
+                                <Text style={{ color: theme.warning }}>{t("Source balance after transfer:")} {formatCurrency(from.initialBalance - amount)}</Text> : null}
                         <View className="flex-row items-center rounded-2xl gap-3 p-4" style={surface}>
                             <View className="w-10 h-10 rounded-xl items-center justify-center" style={{ backgroundColor: theme.surfaceStrong }}>
                                 <AppIcon name="listOrder" size={18} color={theme.textMuted} />
                             </View>
-                            <TextInput accessibilityLabel="Transfer details" value={note} onChangeText={setNote}
-                                placeholder="Add details" placeholderTextColor={theme.textMuted}
+                            <TextInput accessibilityLabel={t("Transfer details")} value={note} onChangeText={setNote}
+                                placeholder={t("Add details")} placeholderTextColor={theme.textMuted}
                                 className="flex-1 text-base" style={{ color: theme.text }} />
                         </View>
-                        <CalendarButton label="Transfer date" value={date} onChange={setDate} />
+                        <CalendarButton label={t("Transfer date")} value={date} onChange={setDate} />
                         <View className="flex-row items-center rounded-xl gap-3 p-3 mt-2" style={{ backgroundColor: theme.surfaceStrong }}>
                             <AppIcon name="info" size={17} color={theme.textMuted} />
                             <Text className="flex-1 text-xs leading-5" style={muted}>
-                                This only records a transfer you made elsewhere. No real money is sent.
+                                {t("This only records a transfer you made elsewhere. No real money is sent.")}
                             </Text>
                         </View>
                         {transfer.isError && <Text accessibilityRole="alert" style={{ color: theme.danger }}>
-                            Could not confirm the transfer. Check your connection and balances before retrying.
+                            {t("Could not confirm the transfer. Check your connection and balances before retrying.")}
                         </Text>}
                         <View className="flex-1" />
                         <View className="pt-5 border-t" style={{ borderColor: theme.border }}>
@@ -158,25 +161,25 @@ export default function TransferScreen() {
                                 {transfer.isPending ? <ActivityIndicator color={theme.primaryForeground} /> :
                                     <AppIcon name="arrowLeftRight" color={valid ? theme.primaryForeground : theme.textMuted} size={20} />}
                                 <Text className="text-base font-bold" style={{ color: valid ? theme.primaryForeground : theme.textMuted }}>
-                                    Transfer Money
+                                    {t("Transfer Money")}
                                 </Text>
                             </Pressable>
                         </View>
                     </ScrollView>
                 </KeyboardAvoidingView>}
             <Modal visible={!!picker} animationType="fade" transparent onRequestClose={() => setPicker(null)}>
-                <Pressable accessibilityLabel="Dismiss" onPress={() => setPicker(null)} className="absolute inset-0 bg-black/50" />
+                <Pressable accessibilityLabel={t("Dismiss")} onPress={() => setPicker(null)} className="absolute inset-0 bg-black/50" />
                 <View className="mt-auto max-h-[75%] rounded-t-3xl px-5 pt-5 pb-10" style={surface}>
                     <Text className="mb-3 text-lg font-semibold" style={{ color: theme.text }}>
-                        {picker === 'from' ? 'From Account' : 'To Account'}
+                        {picker === 'from' ? t("From Account") : t("To Account")}
                     </Text>
                     <ScrollView>
                         {accounts.map(account => <AccountChoice key={account.id} account={account}
-                            label={account.id === from?.id ? 'From Account' : account.id === to?.id ? 'To Account' : 'Account'}
+                            label={account.id === from?.id ? t("From Account") : account.id === to?.id ? t("To Account") : t("Account")}
                             onPress={() => choose(account.id)} />)}
                     </ScrollView>
                     <Pressable className="items-center py-3" onPress={() => setPicker(null)}>
-                        <Text style={{ color: theme.primary }}>Cancel</Text>
+                        <Text style={{ color: theme.primary }}>{t("Cancel")}</Text>
                     </Pressable>
                 </View>
             </Modal>

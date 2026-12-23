@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { type Href, router } from 'expo-router';
 import { Pressable } from 'react-native';
 
@@ -10,9 +11,10 @@ type FloatingButtonProps = {
 };
 
 export function FloatingButton({
-    label = 'Add Transaction',
+    label,
     href = '/transaction',
 }: FloatingButtonProps) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const handlePress = () => {
@@ -23,7 +25,7 @@ export function FloatingButton({
         <Pressable
             onPress={handlePress}
             accessibilityRole="button"
-            accessibilityLabel={label}
+            accessibilityLabel={label ?? t('Add Transaction')}
             className="flex-row items-center justify-center rounded-full px-5 py-4"
             style={{
                 position: 'absolute',

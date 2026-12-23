@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedGoogle() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /cloud_backups/{backup} {
+      // Only a trusted administrator can set or change ownership.
+      allow get: if verifiedGoogle() && resource.data.ownerUid == request.auth.uid;
+      match /{group}/{id} {
+        allow read, write: if verifiedGoogle()
+          && group in ['accounts', 'budgets', 'categories', 'transactions', 'transfers', 'loans']
+          && get(/databases/$(database)/documents/cloud_backups/$(backup)).data.ownerUid == request.auth.uid;
+      }
+    }
+  }
+}

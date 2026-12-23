@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { Category } from '@/features/category/types/category.type';
 import { useTheme } from '@/theme/theme-provider';
@@ -25,6 +26,7 @@ export const TransactionHeroCard = ({
     onChangeAmount,
     onChangeDetails,
 }: TransactionHeroCardProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const categoryColor = selectedCategory?.colorHex
@@ -115,7 +117,7 @@ export const TransactionHeroCard = ({
                             className="text-lg font-semibold"
                             style={{ color: theme.text }}
                         >
-                            {selectedCategory?.name ?? 'Select category'}
+                            {selectedCategory?.name ?? t("Select category")}
                         </Text>
                     </>
                 )}
@@ -148,7 +150,7 @@ export const TransactionHeroCard = ({
                     <TextInput
                         className="ml-3 flex-1 p-0 text-sm py-2"
                         style={{ color: theme.text }}
-                        placeholder="Add details..."
+                        placeholder={t("Add details...")}
                         placeholderTextColor={theme.textMuted}
                         value={details}
                         onChangeText={onChangeDetails}

@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
@@ -47,6 +48,7 @@ function Metric({ label, value, color, icon }: {
 }
 
 export default function BudgetDetailScreen({ id }: { id: string }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const budgets = useBudgets();
     const transactions = useTransactions();
@@ -60,8 +62,8 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
     const surface = { backgroundColor: theme.surface };
     if (!budget) return (
         <SafeAreaView className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
-            <Text style={text}>Budget unavailable</Text>
-            <Pressable className="p-4" onPress={goBack}><Text style={{ color: theme.primary }}>Back to budgets</Text></Pressable>
+            <Text style={text}>{t("Budget unavailable")}</Text>
+            <Pressable className="p-4" onPress={goBack}><Text style={{ color: theme.primary }}>{t("Back to budgets")}</Text></Pressable>
         </SafeAreaView>
     );
 
@@ -80,11 +82,11 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
     return (
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <View className="flex-row items-center px-4 py-4 gap-4" style={surface}>
-                <Pressable hitSlop={12} accessibilityLabel="Back" onPress={goBack}>
+                <Pressable hitSlop={12} accessibilityLabel={t("Back")} onPress={goBack}>
                     <AppIcon name="chevLeft" size={24} color={theme.text} />
                 </Pressable>
                 <Text className="flex-1 text-xl font-bold" numberOfLines={1} style={text}>{budget.name}</Text>
-                <Pressable hitSlop={12} accessibilityLabel="Edit budget" onPress={() =>
+                <Pressable hitSlop={12} accessibilityLabel={t("Edit budget")} onPress={() =>
                     router.push({ pathname: '/budget/create', params: { editId: id } })}>
                     <AppIcon name="pencil" size={21} color={theme.textMuted} />
                 </Pressable>
@@ -98,33 +100,33 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
                             <View className="flex-1">
                                 <Text className="font-bold text-base" style={text}>{budget.name}</Text>
                                 <Text className="text-xs mt-1" style={muted}>
-                                    {start < end ? dateLabel(start) + ' – ' + dateLabel(+end - 1) : 'Outside budget period'}
+                                    {start < end ? dateLabel(start) + ' – ' + dateLabel(+end - 1) : t("Outside budget period")}
                                 </Text>
                             </View>
                         </View>
                         <Text numberOfLines={1} adjustsFontSizeToFit className="text-3xl font-bold mb-1"
                             style={{ color: status }}>{money(spent)}</Text>
                         <Text className="text-xs mb-3" style={muted}>
-                            of {money(available)}{carry !== 0 ? ' • Rollover ' + money(carry) : ''}
+                            {t("of")} {money(available)}{carry !== 0 ? ' ' + t('• Rollover') + ' ' + money(carry) : ''}
                         </Text>
                         <ProgressBar progress={percent} height={10} color={status} backgroundColor={theme.surfaceStrong} />
                         <View className="flex-row justify-between mt-2 mb-5">
-                            <Text className="text-xs" style={muted}>{available > 0 ? percent + '% spent' : 'No allowance'}</Text>
-                            <Text className="text-xs" style={muted}>{days} {days === 1 ? 'day' : 'days'} remaining</Text>
+                            <Text className="text-xs" style={muted}>{available > 0 ? percent + t("% spent") : t("No allowance")}</Text>
+                            <Text className="text-xs" style={muted}>{days} {t(days === 1 ? 'day remaining' : 'days remaining')}</Text>
                         </View>
                         <View className="flex-row">
-                            <Metric label="Budget" value={money(budget.amount)} color={theme.text} />
-                            <Metric label="Remaining" value={money(remaining)} color={status} />
-                            <Metric label="Per day" value={money(perDay)} color={theme.primary} />
+                            <Metric label={t("Budget")} value={money(budget.amount)} color={theme.text} />
+                            <Metric label={t("Remaining")} value={money(remaining)} color={status} />
+                            <Metric label={t("Per day")} value={money(perDay)} color={theme.primary} />
                         </View>
                     </View>
                     <View className="flex-row gap-2 mt-3">
-                        <Metric label="Total" value={String(rows.length)} color={theme.primary} icon="receipt" />
-                        <Metric label="Average" value={money(average)} color={theme.danger} icon="chartNoAxes" />
-                        <Metric label="Days left" value={String(days)} color={theme.success} icon="calendar" />
+                        <Metric label={t("Total")} value={String(rows.length)} color={theme.primary} icon="receipt" />
+                        <Metric label={t("Average")} value={money(average)} color={theme.danger} icon="chartNoAxes" />
+                        <Metric label={t("Days left")} value={String(days)} color={theme.success} icon="calendar" />
                     </View>
-                    {heading('chartPie', 'Spending by category')}
-                    {groups.length === 0 && <Text style={muted}>No spending in this period.</Text>}
+                    {heading('chartPie', t("Spending by category"))}
+                    {groups.length === 0 && <Text style={muted}>{t("No spending in this period.")}</Text>}
                     {groups.map(group => {
                         const color = normalizeColor(group.colorHex).slice(0, 7);
                         const count = group.transactions.length;
@@ -134,7 +136,7 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
                                     <Circle icon={group.icon} color={color} />
                                     <View className="flex-1">
                                         <Text style={text}>{group.name}</Text>
-                                        <Text className="text-xs" style={muted}>{count} {count === 1 ? 'transaction' : 'transactions'}</Text>
+                                        <Text className="text-xs" style={muted}>{count} {t(count === 1 ? 'transaction' : 'transactions')}</Text>
                                     </View>
                                     <View className="items-end">
                                         <Text className="font-semibold" style={{ color: theme.danger }}>{money(group.amount)}</Text>
@@ -145,9 +147,9 @@ export default function BudgetDetailScreen({ id }: { id: string }) {
                             </View>
                         );
                     })}
-                    {heading('receipt', 'All transactions')}
+                    {heading('receipt', t("All transactions"))}
                 </>}
-                ListEmptyComponent={<Text style={muted}>No matching transactions.</Text>}
+                ListEmptyComponent={<Text style={muted}>{t("No matching transactions.")}</Text>}
                 renderItem={({ item }) => {
                     const group = byTransaction.get(item.id);
                     return (

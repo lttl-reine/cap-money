@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { BudgetDelete } from './budget-delete';
 import { BudgetPin } from './budget-pin';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
@@ -8,6 +9,11 @@ import { formatCurrency } from '@/utils/format-currency';
 import { Pressable, Text, View } from 'react-native';
 
 import type { Budget, BudgetFrequency } from '../types/budget.type';
+
+const cycleLabels = {
+    DAILY: 'Daily', WEEKLY: 'Weekly', BIWEEKLY: 'Biweekly',
+    MONTHLY: 'Monthly', YEARLY: 'Yearly', CUSTOM: 'Custom Range',
+} as const;
 
 type BudgetRowProp = {
     budget: Budget;
@@ -34,6 +40,7 @@ export const BudgetRow = ({
     color,
     daysRemaining,
 }: BudgetRowProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     // Remaining budget
@@ -90,7 +97,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        {frequency}{carry !== 0 ? ' · Rollover ' + formatCurrency(carry) : ''}
+                        {t(cycleLabels[frequency])}{carry !== 0 ? ' ' + t('· Rollover') + ' ' + formatCurrency(carry) : ''}
                     </Text>
                 </View>
 
@@ -114,14 +121,14 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        {available > 0 ? percentage.toFixed(2) + '% spent' : 'No allowance remaining'}
+                        {available > 0 ? percentage.toFixed(2) + t("% spent") : t("No allowance remaining")}
                     </Text>
 
                     <Text
                         style={{ color: theme.textMuted }}
                         className="text-xs"
                     >
-                        {daysRemaining} days remaining
+                        {daysRemaining} {t(daysRemaining === 1 ? "day remaining" : "days remaining")}
                     </Text>
                 </View>
             </View>
@@ -135,7 +142,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
-                        Spent
+                        {t("Spent")}
                     </Text>
 
                     <Text
@@ -155,7 +162,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
-                        Remaining
+                        {t("Remaining")}
                     </Text>
 
                     <Text
@@ -177,7 +184,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
-                        Per day
+                        {t("Per day")}
                     </Text>
 
                     <Text
@@ -197,7 +204,7 @@ export const BudgetRow = ({
                         style={{ color: theme.textMuted }}
                         className="text-[11px]"
                     >
-                        Budget
+                        {t("Budget")}
                     </Text>
 
                     <Text

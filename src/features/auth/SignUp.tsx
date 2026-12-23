@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTheme } from '@/theme/theme-provider';
@@ -5,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 export default function SignUpScreen() {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const router = useRouter();
     return (
@@ -19,7 +21,7 @@ export default function SignUpScreen() {
                     color: theme.text
                 }}
                 className='text-3xl font-bold text-center mt-20'>
-                Sign Up
+                {t("Sign Up")}
             </Text>
 
             {/* Input section */}
@@ -29,10 +31,10 @@ export default function SignUpScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Username
+                    {t("Username")}
                 </Text>
 
-                <Input label="Username" leftIcon='user' />
+                <Input label={t("Username")} leftIcon='user' />
             </View>
             <View className='mt-5 mx-5 gap-2'>
                 <Text
@@ -51,14 +53,14 @@ export default function SignUpScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Password
+                    {t("Password")}
                 </Text>
-                <Input label="Password" leftIcon='lock' rightIcon='eyeSlash' secureTextEntry={true} />
+                <Input label={t("Password")} leftIcon='lock' rightIcon='eyeSlash' secureTextEntry={true} />
             </View>
 
             {/* Button section */}
             <View className='mt-5 mx-5 gap-2'>
-                <Button title="Sign up" variant='primary' />
+                <Button title={t("Sign up")} variant='primary' />
             </View>
 
             <View className='flex flex-row justify-center items-center mt-5 gap-1'>
@@ -67,7 +69,7 @@ export default function SignUpScreen() {
                         color: theme.text
                     }}
                     className='text-sm font-semibold'>
-                    Already have an account?
+                    {t("Already have an account?")}
                 </Text>
                 <Pressable onPress={() => router.push('/login')}>
                     <Text
@@ -75,7 +77,7 @@ export default function SignUpScreen() {
                             color: theme.primary
                         }}
                         className='text-sm font-semibold'>
-                        Login
+                        {t("Login")}
                     </Text>
                 </Pressable>
             </View>
@@ -92,8 +94,8 @@ export default function SignUpScreen() {
             />
 
             <View className='mt-5 mx-5 gap-2'>
-                <Button title='Login with Google' variant='secondary' brandIcon='google' />
-                <Button title='Login with X' variant='secondary' brandIcon='x' brandIconColor={theme.text} />
+                <Button title={t("Login with Google")} variant='secondary' brandIcon='google' />
+                <Button title={t("Login with X")} variant='secondary' brandIcon='x' brandIconColor={theme.text} />
             </View>
 
         </View>

@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { Text, View } from 'react-native';
 import { AppIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -13,6 +14,7 @@ export const loanTypes = [
 ] as const;
 
 export function LoanCard({ loan }: { loan: Loan }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const { remaining, percent, next, active } = loanProgress(loan);
     const style = loanTypes.find(item => item.type === loan.type)!;
@@ -32,7 +34,7 @@ export function LoanCard({ loan }: { loan: Loan }) {
                         <View className="flex-row items-center gap-1 rounded-lg px-2 py-1" style={{ backgroundColor: theme.primarySoft }}>
                             <AppIcon name={active ? 'clock' : 'check'} size={13} color={theme.primary} />
                             <Text className="text-xs" style={{ color: theme.primary }}>
-                                {active ? 'Active' : remaining === 0 ? 'Paid' : loan.status}
+                                {active ? t("Active") : remaining === 0 ? t("Paid") : loan.status}
                             </Text>
                         </View>
                     </View>
@@ -45,21 +47,21 @@ export function LoanCard({ loan }: { loan: Loan }) {
             </View>
             <View className="flex-row">
                 <View className="flex-1 items-center gap-1">
-                    <Text className="text-xs" style={muted}>Principal Amount</Text>
+                    <Text className="text-xs" style={muted}>{t("Principal Amount")}</Text>
                     <Text numberOfLines={1} adjustsFontSizeToFit className="font-semibold" style={{ color: theme.text }}>
                         {formatCurrency(loan.principalAmount)}
                     </Text>
                 </View>
                 <View style={{ width: 1, backgroundColor: theme.border }} />
                 <View className="flex-1 items-center gap-1">
-                    <Text className="text-xs" style={muted}>Remaining balance</Text>
+                    <Text className="text-xs" style={muted}>{t("Remaining balance")}</Text>
                     <Text numberOfLines={1} adjustsFontSizeToFit className="font-semibold" style={{ color: remaining ? theme.danger : theme.success }}>
                         {formatCurrency(remaining)}
                     </Text>
                 </View>
             </View>
             {active && <View className="gap-1">
-                <Text className="text-xs" style={muted}>{loan.totalInstallments > 1 ? 'Estimated next payment' : 'Next payment'}</Text>
+                <Text className="text-xs" style={muted}>{loan.totalInstallments > 1 ? t("Estimated next payment") : t("Next payment")}</Text>
                 <Text className="font-semibold" style={{ color: theme.primary }}>{next == null ? '—' : formatCurrency(next)}</Text>
             </View>}
         </View>

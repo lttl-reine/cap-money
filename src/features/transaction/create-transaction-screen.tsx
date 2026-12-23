@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import type { Transaction } from './types/transaction.type';
 
 import { useMemo, useState } from 'react';
@@ -48,6 +49,7 @@ export default function CreateTransactionScreen({
     saving,
     onConfirm,
 }: CreateTransactionScreenProps) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     // Transaction state
@@ -101,12 +103,12 @@ export default function CreateTransactionScreen({
         const numericAmount = Number(amount);
 
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-            Alert.alert("Enter a positive amount.");
+            Alert.alert(t("Enter a positive amount."));
             return;
         }
 
         if (!selectedAccountId || !selectedCategoryId) {
-            Alert.alert('Select an account and category.');
+            Alert.alert(t("Select an account and category."));
             return;
         }
 
@@ -138,8 +140,8 @@ export default function CreateTransactionScreen({
 
             {/* Account & Category */}
             <TransactionSelectors
-                categoryItems={selectedCategoryId ? categoryItems : [{ id: '', label: 'Select category' }, ...categoryItems]}
-                accountItems={selectedAccountId ? accountItems : [{ id: '', label: 'Select account' }, ...accountItems]}
+                categoryItems={selectedCategoryId ? categoryItems : [{ id: '', label: t("Select category") }, ...categoryItems]}
+                accountItems={selectedAccountId ? accountItems : [{ id: '', label: t("Select account") }, ...accountItems]}
                 selectedCategoryId={selectedCategoryId}
                 selectedAccountId={selectedAccountId}
                 onCategoryChange={setSelectedCategoryId}

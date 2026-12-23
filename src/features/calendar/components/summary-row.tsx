@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { IconButton } from '@/components/ui/icon-button';
 import { useTheme } from '@/theme/theme-provider';
 import { formatCurrency } from '@/utils/format-currency';
@@ -18,6 +19,7 @@ export const SummaryRow = ({
     selected = 'all',
     onSelect,
 }: SummaryRowProps) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const handlePress = (target: 'income' | 'expense') => {
@@ -54,7 +56,7 @@ export const SummaryRow = ({
                         style={{ color: theme.danger }}
                         className="text-sm font-semibold"
                     >
-                        Expense
+                        {t("Expense")}
                     </Text>
                 </View>
             </Pressable>
@@ -84,7 +86,7 @@ export const SummaryRow = ({
                         style={{ color: theme.success }}
                         className="text-sm font-semibold"
                     >
-                        Income
+                        {t("Income")}
                     </Text>
                 </View>
             </Pressable>

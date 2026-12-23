@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
@@ -13,6 +14,7 @@ import { useCreateLoan } from './hooks/use-loans';
 import type { LoanType } from './types/loan';
 
 export default function AddLoanScreen() {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const accounts = useAccounts();
     const create = useCreateLoan();
@@ -65,9 +67,9 @@ export default function AddLoanScreen() {
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
             <View className="flex-row items-center justify-between p-4">
                 <Pressable disabled={create.isPending} onPress={() => router.back()} hitSlop={10}>
-                    <Text style={{ color: theme.primary }}>Cancel</Text>
+                    <Text style={{ color: theme.primary }}>{t("Cancel")}</Text>
                 </Pressable>
-                <Text className="font-bold text-lg" style={{ color: theme.text }}>Add Loan</Text>
+                <Text className="font-bold text-lg" style={{ color: theme.text }}>{t("Add Loan")}</Text>
                 <View className="w-12" />
             </View>
             {!accounts.data ? <QueryState queries={[accounts]} /> :
@@ -80,33 +82,33 @@ export default function AddLoanScreen() {
                                     className="flex-1 rounded-xl justify-center p-3" onPress={() => setType(item.type)}
                                     style={{ backgroundColor: type === item.type ? theme.primary : theme.surface }}>
                                     <Text className="text-center" style={{ color: type === item.type ? theme.primaryForeground : theme.text }}>
-                                        {item.label}
+                                        {t(item.label)}
                                     </Text>
                                 </Pressable>
                             ))}
                         </View>
-                        {field('Loan name', name, setName)}
-                        {field('Person', person, setPerson)}
-                        {field('Principal amount (VND)', input, setInput, true)}
-                        {field('Number of payments', count, setCount, true)}
-                        <Text style={{ color: theme.text }}>Linked account</Text>
+                        {field(t("Loan name"), name, setName)}
+                        {field(t("Person"), person, setPerson)}
+                        {field(t("Principal amount (VND)"), input, setInput, true)}
+                        {field(t("Number of payments"), count, setCount, true)}
+                        <Text style={{ color: theme.text }}>{t("Linked account")}</Text>
                         {available.length ? <SelectDropdown items={available.map(a => ({ id: a.id, label: a.name }))}
                             value={account?.id} onChange={item => setChoice(item.id)} /> :
-                            <Text style={{ color: theme.warning }}>A VND account is required.</Text>}
-                        <CalendarButton label="Start date" value={start} onChange={setStart} />
+                            <Text style={{ color: theme.warning }}>{t("A VND account is required.")}</Text>}
+                        <CalendarButton label={t("Start date")} value={start} onChange={setStart} />
                         <View className="flex-row items-center justify-between">
-                            <Text style={{ color: theme.text }}>Set due date</Text>
+                            <Text style={{ color: theme.text }}>{t("Set due date")}</Text>
                             <Switch value={hasDue} onValueChange={setHasDue} />
                         </View>
-                        {hasDue && <CalendarButton label="Due date" value={due} onChange={setDue} />}
-                        {hasDue && dueDate < start && <Text style={{ color: theme.danger }}>Due date must follow the start date.</Text>}
-                        {field('Note (optional)', note, setNote)}
-                        <Text style={{ color: theme.textMuted }}>Zero interest. Recording a loan leaves account balances unchanged.</Text>
-                        {create.isError && <Text style={{ color: theme.danger }}>Could not save the loan. Try again.</Text>}
+                        {hasDue && <CalendarButton label={t("Due date")} value={due} onChange={setDue} />}
+                        {hasDue && dueDate < start && <Text style={{ color: theme.danger }}>{t("Due date must follow the start date.")}</Text>}
+                        {field(t("Note (optional)"), note, setNote)}
+                        <Text style={{ color: theme.textMuted }}>{t("Zero interest. Recording a loan leaves account balances unchanged.")}</Text>
+                        {create.isError && <Text style={{ color: theme.danger }}>{t("Could not save the loan. Try again.")}</Text>}
                         <Pressable accessibilityRole="button" disabled={!valid || create.isPending} onPress={save}
                             className="p-4 rounded-xl items-center" style={{ backgroundColor: valid ? theme.primary : theme.surfaceStrong }}>
                             <Text className="font-semibold" style={{ color: valid ? theme.primaryForeground : theme.textMuted }}>
-                                {create.isPending ? 'Saving…' : 'Add Loan'}
+                                {create.isPending ? t("Saving…") : t("Add Loan")}
                             </Text>
                         </Pressable>
                     </ScrollView>

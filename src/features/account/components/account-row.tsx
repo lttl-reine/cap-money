@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { router } from 'expo-router';
 import { AppIcon, IconName } from '@/components/ui/icons'
 import { useTheme } from '@/theme/theme-provider'
@@ -26,19 +27,20 @@ export const AccountRow = ({
     onDrag,
     isActive = false,
 }: AccountProp) => {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const handleDelete = () => {
         Alert.alert(
-            'Xóa tài khoản',
-            `Bạn có chắc chắn muốn xóa tài khoản "${name}" không?`,
+            t("Delete account"),
+            t('Delete “{name}”?', { name }),
             [
                 {
-                    text: 'Hủy',
+                    text: t("Cancel"),
                     style: 'cancel',
                 },
                 {
-                    text: 'Xóa',
+                    text: t("Delete"),
                     style: 'destructive',
                     onPress: () => onDelete(id),
                 },
@@ -88,7 +90,7 @@ export const AccountRow = ({
 
             {/* Edit */}
             <Pressable
-                accessibilityLabel={`Edit ${name}`}
+                accessibilityLabel={`${t('Edit')} ${name}`}
                 disabled={isActive}
                 onPress={() => router.push({ pathname: '/account/[id]', params: { id } })}
                 className="items-center justify-center p-2"
@@ -96,7 +98,7 @@ export const AccountRow = ({
                 <AppIcon name="pencil" color={theme.text} />
             </Pressable>
             <Pressable
-                accessibilityLabel={`Delete ${name}`}
+                accessibilityLabel={`${t('Delete')} ${name}`}
                 onPress={handleDelete}
                 className="items-center justify-center mr-2 p-2"
             >

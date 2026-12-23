@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { InvalidRoute } from '@/components/ui/invalid-route';
 import { isDocumentId, isLocalDay } from '@/utils/route-params';
@@ -23,6 +24,7 @@ const DailyTransactionScreen = () => {
 };
 
 function DailyList({ date, accountId, filter }: { date: string; accountId?: string; filter: string }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
 
     const { width } = useWindowDimensions();
@@ -104,7 +106,7 @@ function DailyList({ date, accountId, filter }: { date: string; accountId?: stri
             ListEmptyComponent={
                 <View className="items-center p-8">
                     <Text style={{ color: theme.textMuted }}>
-                        Không có giao dịch trong ngày này
+                        {t("No transactions on this day")}
                     </Text>
                 </View>
             }

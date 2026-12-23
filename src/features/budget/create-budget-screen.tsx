@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { useBudgets } from './hooks/use-budgets';
 import { useUpdateBudget } from './hooks/use-update-budget';
 import { budgetCategoryIds } from './utils/budget-statistics';
@@ -48,6 +49,7 @@ function EditBudget({ id }: { id: string }) {
 }
 
 function BudgetForm({ initial }: { initial?: Budget }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const update = useUpdateBudget();
     const create = useCreateBudget();
@@ -124,9 +126,9 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                 <View className="flex-row items-center justify-between px-4 py-3">
                     <Pressable disabled={mutation.isPending} onPress={close} hitSlop={6}
                         className="rounded-full py-2 w-20 items-center" style={{ backgroundColor: theme.surfaceStrong }}>
-                        <Text style={text}>Cancel</Text>
+                        <Text style={text}>{t("Cancel")}</Text>
                     </Pressable>
-                    <Text className="font-bold text-lg" style={text}>{initial ? 'Edit Budget' : 'Add Budget'}</Text>
+                    <Text className="font-bold text-lg" style={text}>{initial ? t("Edit Budget") : t("Add Budget")}</Text>
                     <View className="w-20" />
                 </View>
                 <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pt-2 pb-8"
@@ -137,30 +139,30 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                         </View>
                         <View className="flex-1">
                             <Text className="text-base font-medium" numberOfLines={1} style={name.trim() ? text : muted}>
-                                {name.trim() || 'Budget Name'}
+                                {name.trim() || t("Budget Name")}
                             </Text>
                             <View className="flex-row items-center gap-1">
                                 <AppIcon name={current[2]} size={13} color={theme.textMuted} />
-                                <Text className="text-xs shrink" style={muted}>{current[1]} • {global ? 'Total' : 'Category'}</Text>
+                                <Text className="text-xs shrink" style={muted}>{t(current[1])} • {global ? t("Total") : t("Category")}</Text>
                             </View>
                         </View>
                         <Text className="font-bold text-base max-w-[42%]" numberOfLines={1} adjustsFontSizeToFit
                             style={{ color: theme.success }}>{formatCurrency(validAmount ? amount : 0)}</Text>
                     </View>
-                    {label('Budget Name')}
-                    <TextInput accessibilityLabel="Budget Name" placeholder="E.g.: Daily spending" value={name}
+                    {label(t("Budget Name"))}
+                    <TextInput accessibilityLabel={t("Budget Name")} placeholder={t("E.g.: Daily spending")} value={name}
                         onChangeText={setName} placeholderTextColor={theme.textMuted} className="rounded-xl px-4 text-base"
                         style={[surface, text, { minHeight: 54 }]} />
-                    {label('Budget Amount')}
+                    {label(t("Budget Amount"))}
                     <View className="rounded-xl justify-center" style={surface}>
-                        <TextInput accessibilityLabel="Budget Amount" keyboardType="number-pad" placeholder="0"
+                        <TextInput accessibilityLabel={t("Budget Amount")} keyboardType="number-pad" placeholder="0"
                             placeholderTextColor={theme.textMuted} className="text-center text-3xl px-10"
                             style={[text, { minHeight: 84 }]} value={input}
                             onChangeText={setInput} />
                         <Text className="absolute right-4 text-xl" style={muted}>₫</Text>
                     </View>
-                    {!!input && !validAmount && <Text style={{ color: theme.danger }}>Enter a positive whole amount in VND.</Text>}
-                    {label('Cycle')}
+                    {!!input && !validAmount && <Text style={{ color: theme.danger }}>{t("Enter a positive whole amount in VND.")}</Text>}
+                    {label(t("Cycle"))}
                     <View className="flex-row flex-wrap -m-1">
                         {cycles.map(([value, title, glyph]) => (
                             <View key={value} className="w-1/2 p-1">
@@ -168,27 +170,27 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                                     onPress={() => setFrequency(value)} style={tile(frequency === value)}
                                     className="flex-row items-center justify-center gap-2 min-h-12 py-3 rounded-xl border">
                                     <AppIcon name={glyph} size={18} color={foreground(frequency === value)} />
-                                    <Text style={{ color: foreground(frequency === value) }}>{title}</Text>
+                                    <Text style={{ color: foreground(frequency === value) }}>{t(title)}</Text>
                                 </Pressable>
                             </View>
                         ))}
                     </View>
                     {anchored && <View className="gap-2 mt-4">
-                        <CalendarButton label="Start date" value={start} onChange={setStart} />
-                        {custom && <CalendarButton label="End date" value={end} onChange={setEnd} />}
-                        {!validRange && <Text style={{ color: theme.danger }}>End date must be on or after the start date.</Text>}
+                        <CalendarButton label={t("Start date")} value={start} onChange={setStart} />
+                        {custom && <CalendarButton label={t("End date")} value={end} onChange={setEnd} />}
+                        {!validRange && <Text style={{ color: theme.danger }}>{t("End date must be on or after the start date.")}</Text>}
                     </View>}
                     <View className="flex-row items-center rounded-xl gap-3 p-4 mt-5" style={surface}>
                         <AppIcon name="repeat" size={20} color={theme.textMuted} />
                         <View className="flex-1">
-                            <Text className="font-medium" style={text}>Roll over budget</Text>
-                            <Text className="text-xs mt-1" style={muted}>{custom ? 'Custom ranges are one-time budgets.'
-                                : 'Unspent or overspent amounts carry into the next period'}</Text>
+                            <Text className="font-medium" style={text}>{t("Roll over budget")}</Text>
+                            <Text className="text-xs mt-1" style={muted}>{custom ? t("Custom ranges are one-time budgets.")
+                                : t("Unspent or overspent amounts carry into the next period")}</Text>
                         </View>
-                        <Switch accessibilityLabel="Roll over budget" disabled={custom} value={!custom && rollover}
+                        <Switch accessibilityLabel={t("Roll over budget")} disabled={custom} value={!custom && rollover}
                             trackColor={{ true: theme.primary, false: theme.surfaceStrong }} onValueChange={setRollover} />
                     </View>
-                    {label('Budget Type')}
+                    {label(t("Budget Type"))}
                     <View className="flex-row gap-2">
                         {[true, false].map(total => (
                             <Pressable key={String(total)} accessibilityRole="button" accessibilityState={{ selected: global === total }}
@@ -196,10 +198,10 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                                 className="flex-1 rounded-2xl border items-center justify-center py-4 gap-1">
                                 <AppIcon name={total ? 'globe' : 'folder'} size={26} color={foreground(global === total)} />
                                 <Text className="text-base font-bold mt-1" style={{ color: foreground(global === total) }}>
-                                    {total ? 'Total' : 'Category'}
+                                    {total ? t("Total") : t("Category")}
                                 </Text>
                                 <Text className="text-xs text-center" style={global === total ? { color: theme.primaryForeground } : muted}>
-                                    {total ? 'All spending' : 'Sync from categories'}
+                                    {total ? t("All spending") : t("Sync from categories")}
                                 </Text>
                             </Pressable>
                         ))}
@@ -207,7 +209,7 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                     {!global && <View className="mt-4 gap-2">
                         {!categories.data ? <QueryState queries={[categories]} /> : <>
                             <RefreshNotice queries={[categories]} />
-                            <Text style={muted}>{expenses.length ? 'Choose one or more expense categories' : 'No expense categories yet.'}</Text>
+                            <Text style={muted}>{expenses.length ? t("Choose one or more expense categories") : t("No expense categories yet.")}</Text>
                             <View className="flex-row flex-wrap gap-2">
                                 {expenses.map(item => {
                                     const active = selected.includes(item.id);
@@ -222,7 +224,7 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                             </View>
                         </>}
                     </View>}
-                    {label('Color')}
+                    {label(t("Color"))}
                     <View className="flex-row flex-wrap">
                         {colorPalette.map(hex => (
                             <Pressable key={hex} accessibilityLabel={hex} accessibilityRole="button"
@@ -235,7 +237,7 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                             </Pressable>
                         ))}
                     </View>
-                    {label('Icon')}
+                    {label(t("Icon"))}
                     <View className="flex-row flex-wrap px-2">
                         {icons.map(glyph => (
                             <Pressable key={glyph} accessibilityLabel={glyph} accessibilityRole="button"
@@ -249,13 +251,13 @@ function BudgetForm({ initial }: { initial?: Budget }) {
                         ))}
                     </View>
                     {mutation.isError && <Text accessibilityRole="alert" className="mt-3" style={{ color: theme.danger }}>
-                        Could not save this budget. Please try again.
+                        {t("Could not save this budget. Please try again.")}
                     </Text>}
                     <Pressable disabled={!valid || mutation.isPending} accessibilityRole="button" onPress={submit}
                         className="mt-5 rounded-2xl items-center justify-center py-4"
                         style={{ backgroundColor: valid ? theme.primary : theme.textMuted, opacity: valid ? 1 : 0.7 }}>
                         {mutation.isPending ? <ActivityIndicator color={theme.primaryForeground} /> :
-                            <Text className="font-bold text-base" style={{ color: valid ? theme.primaryForeground : theme.background }}>{initial ? 'Save Changes' : 'Create Budget'}</Text>}
+                            <Text className="font-bold text-base" style={{ color: valid ? theme.primaryForeground : theme.background }}>{initial ? t("Save Changes") : t("Create Budget")}</Text>}
                     </Pressable>
                 </ScrollView>
             </KeyboardAvoidingView>

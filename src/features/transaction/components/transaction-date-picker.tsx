@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
@@ -16,10 +17,11 @@ export const TransactionDatePicker = ({
     date,
     onChange,
 }: TransactionDatePickerProps) => {
+    const { locale } = useLanguage();
     const { theme } = useTheme();
     const [visible, setVisible] = useState(false);
 
-    const formattedDate = date.toLocaleDateString('vi-VN', {
+    const formattedDate = date.toLocaleDateString(locale, {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',

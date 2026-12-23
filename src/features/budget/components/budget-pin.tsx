@@ -1,3 +1,4 @@
+import { useLanguage } from '@/language';
 import { ActivityIndicator, Pressable } from 'react-native';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
@@ -5,13 +6,14 @@ import { useUpdateBudget } from '../hooks/use-update-budget';
 import type { Budget } from '../types/budget.type';
 
 export function BudgetPin({ budget }: { budget: Budget }) {
+    const { t } = useLanguage();
     const { theme } = useTheme();
     const update = useUpdateBudget();
     const pinned = budget.isPinned === true;
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={(pinned ? 'Bỏ ghim ' : 'Ghim ') + budget.name}
+            accessibilityLabel={t(pinned ? 'Unpin' : 'Pin') + ' ' + budget.name}
             accessibilityState={{ selected: pinned, busy: update.isPending }}
             hitSlop={4}
             className="h-10 w-10 items-center justify-center rounded-full"
@@ -20,7 +22,7 @@ export function BudgetPin({ budget }: { budget: Budget }) {
                 event.stopPropagation();
                 if (update.isPending) return;
                 update.mutate({ id: budget.id, changes: { isPinned: !pinned } }, {
-                    onError: () => alert('Không thể cập nhật ghim. Vui lòng thử lại.'),
+                    onError: () => alert(t("Could not update pin. Try again.")),
                 });
             }}
         >
