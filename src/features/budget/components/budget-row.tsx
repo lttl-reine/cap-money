@@ -1,3 +1,4 @@
+import { BudgetDelete } from './budget-delete';
 import { BudgetPin } from './budget-pin';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -94,9 +95,9 @@ export const BudgetRow = ({
                 </View>
 
                 {/* Actions */}
-                <View className="flex-row items-center gap-3">
+                <View className="flex-row items-center gap-1">
                     <BudgetPin budget={budget} />
-                    <AppIcon name="trash" color={theme.textMuted} size={18} />
+                    <BudgetDelete budget={budget} />
                     <AppIcon name="chevRight" color={theme.textMuted} size={20} />
                 </View>
             </View>
