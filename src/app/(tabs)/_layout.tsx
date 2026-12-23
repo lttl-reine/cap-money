@@ -44,9 +44,10 @@ export default function TabLayout() {
                     name={item.name}
                     options={{
                         title: item.title,
-                        tabBarIcon: ({ size }) => (
+                        tabBarIcon: ({ focused, size }) => (
                             <AppIcon
                                 name={item.icon}
+                                color={focused ? theme.primary : theme.textMuted}
                                 size={size}
                             />
                         ),

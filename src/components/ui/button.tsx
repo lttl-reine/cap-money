@@ -39,9 +39,9 @@ type ButtonProps = {
 
 
 // Variant styles depend on the active theme
-function getVariantStyles(theme: ThemeColors) {
+function getVariantStyles(theme: ThemeColors, isLight: boolean) {
     return {
-        primary: { backgroundColor: theme.primary, borderColor: 'transparent', textColor: theme.muted },
+        primary: { backgroundColor: theme.primary, borderColor: 'transparent', textColor: isLight ? theme.primaryForeground : theme.text },
         secondary: { backgroundColor: theme.secondarySoft, borderColor: theme.secondarySoft, textColor: theme.secondary },
         outline: { backgroundColor: 'transparent', borderColor: theme.border, textColor: theme.text },
         ghost: { backgroundColor: 'transparent', borderColor: 'transparent', textColor: theme.mutedForeground },
@@ -64,11 +64,11 @@ export function Button({
     className,
     ...props
 }: ButtonProps) {
-    const { theme } = useTheme();
+    const { theme, colorScheme } = useTheme();
 
     const isDisabled = disabled || loading;
     const current = SIZE[size];
-    const colors = getVariantStyles(theme)[variant];
+    const colors = getVariantStyles(theme, colorScheme === 'light')[variant];
 
     return (
         <Pressable
@@ -90,7 +90,7 @@ export function Button({
                         <BrandIcon
                             name={brandIcon}
                             size={20}
-                            color={brandIconColor ?? theme.text}
+                            color={brandIconColor ?? (colorScheme === 'light' ? colors.textColor : theme.text)}
                         />
                     )}
                     {leftIcon && <AppIcon name={leftIcon} size={current.icon} color={colors.textColor} />}

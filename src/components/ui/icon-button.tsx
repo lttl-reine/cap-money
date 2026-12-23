@@ -24,9 +24,9 @@ type IconButtonProps = Omit<PressableProps, 'style' | 'children'> & {
     style?: StyleProp<ViewStyle>;
 };
 
-function getVariantStyles(theme: ThemeColors) {
+function getVariantStyles(theme: ThemeColors, isLight: boolean) {
     return {
-        primary: { backgroundColor: theme.primary, borderColor: theme.accent, color: theme.accentForeground },
+        primary: { backgroundColor: theme.primary, borderColor: isLight ? theme.primary : theme.accent, color: isLight ? theme.primaryForeground : theme.accentForeground },
         secondary: { backgroundColor: theme.secondarySoft, borderColor: theme.secondarySoft, color: theme.secondary },
         outline: { backgroundColor: 'transparent', borderColor: theme.border, color: theme.text },
         ghost: { backgroundColor: 'transparent', borderColor: 'transparent', color: theme.mutedForeground },
@@ -44,10 +44,10 @@ export function IconButton({
     style,
     ...props
 }: IconButtonProps) {
-    const { theme } = useTheme();
+    const { theme, colorScheme } = useTheme();
 
     const current = SIZE[size];
-    const colors = getVariantStyles(theme)[variant];
+    const colors = getVariantStyles(theme, colorScheme === 'light')[variant];
 
     return (
         <Pressable
