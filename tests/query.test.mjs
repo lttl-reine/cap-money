@@ -28,3 +28,12 @@ test('a failed refresh keeps the previous total and reports an error', async t =
     assert.equal(client.getQueryState(queryKey).status, 'error');
     assert.deepEqual(client.getQueryData(queryKey), [{ amount: 20 }]);
 });
+
+test('avatar cache is shared across screens but isolated by user and backup', t => {
+    t.after(() => client.clear());
+    const key = queryKeys.avatar.detail('a', 'first');
+    client.setQueryData(key, { uri: 'photo', local: false });
+    assert.equal(client.getQueryData(queryKeys.avatar.detail('a', 'first')).uri, 'photo');
+    assert.equal(client.getQueryData(queryKeys.avatar.detail('a', 'second')), undefined);
+    assert.equal(client.getQueryData(queryKeys.avatar.detail('b', 'first')), undefined);
+});

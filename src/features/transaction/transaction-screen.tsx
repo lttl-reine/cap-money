@@ -1,3 +1,4 @@
+import { usePhotoDraft } from './hooks/use-photo-draft';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 
@@ -36,6 +37,7 @@ export default function TransactionScreen() {
     const { theme } = useTheme();
     const insets = useSafeAreaInsets();
 
+    const { setUri } = usePhotoDraft();
     const cameraRef = useRef<CameraView>(null);
 
     const [permission, requestPermission] = useCameraPermissions();
@@ -88,13 +90,9 @@ export default function TransactionScreen() {
         }
     };
 
-    const handleContinue = () => {
-        router.push({
-            pathname: '/transaction/create',
-            params: {
-                photoUri: photoUri ?? '',
-            },
-        });
+    const handleContinue = (uri: string | null) => {
+        setUri(uri);
+        router.push('/transaction/create');
     };
 
     if (!permission) {
@@ -241,7 +239,7 @@ export default function TransactionScreen() {
                         </Pressable>
 
                         <Pressable
-                            onPress={handleContinue}
+                            onPress={() => handleContinue(photoUri)}
                             className="w-16 h-16 rounded-full items-center justify-center"
                             style={{ backgroundColor: theme.primary }}
                         >
@@ -272,7 +270,7 @@ export default function TransactionScreen() {
                     </Text>
                 </Pressable>
 
-                <Pressable onPress={handleContinue}>
+                <Pressable onPress={() => handleContinue(null)}>
                     <Text className="text-white/60 text-sm">
                         {t("Skip Photo")}
                     </Text>

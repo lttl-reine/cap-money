@@ -104,7 +104,7 @@ export default function CreateTransactionScreen({
     const handleConfirm = () => {
         const numericAmount = Number(amount);
 
-        if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+        if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
             Alert.alert(t("Enter a positive amount."));
             return;
         }
@@ -116,7 +116,7 @@ export default function CreateTransactionScreen({
 
         onConfirm({
             type,
-            amount: Number(amount),
+            amount: numericAmount,
             accountId: selectedAccountId,
             categoryId: selectedCategoryId,
             date,
@@ -125,7 +125,7 @@ export default function CreateTransactionScreen({
     };
 
     return (
-        <ScrollView keyboardShouldPersistTaps="handled"
+        <ScrollView keyboardShouldPersistTaps="handled" pointerEvents={saving ? "none" : "auto"}
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 + insets.bottom }}
             contentContainerClassName="px-4 pt-12"
             style={{ backgroundColor: theme.background }}

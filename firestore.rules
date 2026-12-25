@@ -8,6 +8,18 @@ service cloud.firestore {
     match /cloud_backups/{backup} {
       // Only a trusted administrator can set or change ownership.
       allow get: if verifiedGoogle() && resource.data.ownerUid == request.auth.uid;
+      match /avatars/{uid} {
+        function ownsAvatar() {
+          return verifiedGoogle() && request.auth.uid == uid
+            && get(/databases/$(database)/documents/cloud_backups/$(backup)).data.ownerUid == uid;
+        }
+        allow get: if ownsAvatar();
+        allow create, update: if ownsAvatar()
+          && request.resource.data.keys().hasOnly(['image'])
+          && request.resource.data.image is string
+          && request.resource.data.image.size() <= 524288
+          && request.resource.data.image.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/]*={0,2}');
+      }
       match /{group}/{id} {
         allow read, write: if verifiedGoogle()
           && group in ['accounts', 'budgets', 'categories', 'transactions', 'transfers', 'loans']

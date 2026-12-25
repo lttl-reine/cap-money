@@ -33,13 +33,16 @@ export function useTransactionAction(id: string, backup = BACKUP_ID) {
             }
             return changes;
         },
-        onSuccess: async changes => {
+        onSuccess: async (changes, action) => {
             await Promise.all([list, detail].map(queryKey => client.cancelQueries({ queryKey })));
             client.setQueryData<Transaction | null>(detail, old =>
                 changes && old ? { ...old, ...changes } : changes ? old : null);
             client.setQueryData<Transaction[]>(list, rows =>
                 rows && applyTransactionChange(rows, id, changes));
-            await client.invalidateQueries({ queryKey: list });
+            await Promise.all([
+                client.invalidateQueries({ queryKey: list }),
+                action.type !== 'photo' && client.invalidateQueries({ queryKey: queryKeys.accounts.list(backup) }),
+            ]);
         },
     });
 }

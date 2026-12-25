@@ -175,7 +175,7 @@ function AccountForm({ account, id }: { account: CreateAccountData; id?: string 
                     <Text className="absolute -top-2 left-3 px-1 text-xs" style={label}>{t("Initial Balance")}</Text>
                 </View>
                 <Text className="mx-4 mt-2 text-xs" style={{ color: theme.textMuted }}>
-                    {t("Enter the balance to display for this account. Recording transactions won’t change this amount.")}
+                    {t("New income increases this balance and new expenses decrease it.")}
                 </Text>
                 <Text className="mt-5 mb-1 font-medium" style={{ color: theme.text }}>{t("Currency")}</Text>
                 <View className="flex-row items-center gap-3 p-4 mt-4 rounded-xl" style={{ backgroundColor: theme.surface }}>

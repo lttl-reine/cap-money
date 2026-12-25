@@ -5,9 +5,12 @@ import { queryClient } from '@/lib/query/query-client';
 import { ThemeProvider } from '@/theme/theme-provider';
 import { isDevice } from 'expo-device';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { LogBox, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '../global.css';
+
+void SplashScreen.preventAutoHideAsync();
 
 // Keep developer overlays on emulators while testing on physical phones.
 if (__DEV__ && Platform.OS !== 'web' && isDevice) {

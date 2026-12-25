@@ -1,4 +1,6 @@
 export const vietnamese = {
+    "Could not load photo. Tap to retry.": "Không tải được ảnh. Nhấn để thử lại.",
+    "Sync this photo": "Đồng bộ ảnh này",
     "Camera unavailable": "Không thể mở máy ảnh",
     "Sign out": "Đăng xuất",
     "Backup access not confirmed. Ask the project administrator to verify your Firebase UID.": "Chưa xác nhận quyền truy cập bản sao lưu. Hãy nhờ quản trị viên kiểm tra UID Firebase của bạn.",
@@ -45,7 +47,7 @@ export const vietnamese = {
     "Icon": "Biểu tượng",
     "Color": "Màu sắc",
     "Initial Balance": "Số dư ban đầu",
-    "Enter the balance to display for this account. Recording transactions won’t change this amount.": "Nhập số dư hiển thị cho tài khoản này. Ghi giao dịch sẽ không làm thay đổi số dư này.",
+    "New income increases this balance and new expenses decrease it.": "Khoản thu mới sẽ làm tăng số dư, khoản chi mới sẽ làm giảm số dư.",
     "Currency": "Tiền tệ",
     "Vietnamese Dong": "Đồng Việt Nam",
     "Include this balance in your total balance": "Cộng số dư này vào tổng số dư",

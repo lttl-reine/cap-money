@@ -1,12 +1,15 @@
+import { db } from '@/services/firebase/config';
+import { balanceDeltas } from '../utils/transaction-balance';
 import { getBackupCollection } from '@/services/firebase/firestore-paths';
 
 import {
-    deleteDoc,
+    runTransaction,
+    type Transaction as FirestoreTransaction,
     doc,
     getDoc,
+    getDocFromServer,
     getDocs,
     query,
-    setDoc,
     updateDoc,
     where
 } from 'firebase/firestore';
@@ -68,48 +71,86 @@ export const getTransactionsByAccount = async (
     })) as Transaction[];
 };
 
-// Tạo giao dịch
-export const createTransaction = async (
+async function applyBalances(tx: FirestoreTransaction, backupId: string, changes: Map<string, number>) {
+    const accounts = getBackupCollection(backupId, 'accounts');
+    const updates = await Promise.all([...changes].map(async ([id, delta]) => {
+        const ref = doc(accounts, id);
+        const account = await tx.get(ref);
+        const balance = account.get('initialBalance');
+        if (!account.exists() || !Number.isSafeInteger(balance) || !Number.isSafeInteger(balance + delta)) {
+            throw new Error('Account unavailable or invalid balance');
+        }
+        return { ref, initialBalance: balance + delta };
+    }));
+    for (const { ref, initialBalance } of updates) tx.update(ref, { initialBalance });
+}
+
+export const newTransactionId = (backupId: string) => doc(getTransactionsRef(backupId)).id;
+
+export async function transactionExistsOnServer(backupId: string, id: string) {
+    const snapshot = await getDocFromServer(doc(getTransactionsRef(backupId), id));
+    return snapshot.exists();
+}
+
+export async function createTransaction(
     backupId: string,
     data: CreateTransactionData,
-): Promise<string> => {
-    const transactionRef = doc(getTransactionsRef(backupId));
-
-    await setDoc(transactionRef, {
-        ...data,
-        id: transactionRef.id,
-        createdAt: Date.now(),
+    id = newTransactionId(backupId),
+): Promise<string> {
+    const ref = doc(getTransactionsRef(backupId), id);
+    const record = {
+        ...data, id, balanceApplied: true,
         customCategoryId: data.customCategoryId ?? null,
         note: data.note ?? '',
         photoPath: data.photoPath ?? null,
         latitude: data.latitude ?? null,
         longitude: data.longitude ?? null,
         recurringTransactionId: data.recurringTransactionId ?? null,
+    };
+    const createdAt = Date.now();
+    await runTransaction(db, async tx => {
+        const existing = await tx.get(ref);
+        if (existing.exists()) {
+            if (Object.entries(record).some(([key, value]) => existing.get(key) !== value)) {
+                throw new Error('Transaction already saved with different values');
+            }
+            return;
+        }
+        await applyBalances(tx, backupId, balanceDeltas(null, data));
+        tx.set(ref, { ...record, createdAt });
     });
+    return id;
+}
 
-    return transactionRef.id;
-};
+async function changeTransaction(backupId: string, id: string, patch: UpdateTransactionData | null) {
+    const ref = doc(getTransactionsRef(backupId), id);
+    await runTransaction(db, async tx => {
+        const snapshot = await tx.get(ref);
+        if (!snapshot.exists()) {
+            if (patch) throw new Error('Transaction unavailable');
+            return;
+        }
+        // Legacy entries never adjusted the stored balance, so there is nothing to reverse.
+        if (snapshot.get('balanceApplied') === true) {
+            const before = snapshot.data() as Transaction;
+            const after = patch ? { ...before, ...patch } : null;
+            await applyBalances(tx, backupId, balanceDeltas(before, after));
+        }
+        if (patch) tx.update(ref, patch);
+        else tx.delete(ref);
+    });
+}
 
-// Cập nhật giao dịch
-export const updateTransaction = async (
-    backupId: string,
-    transactionId: string,
-    data: UpdateTransactionData,
-): Promise<void> => {
-    const transactionRef = doc(getTransactionsRef(backupId), transactionId);
+export function updateTransaction(backupId: string, id: string, data: UpdateTransactionData) {
+    if (data.amount === undefined && data.type === undefined && data.accountId === undefined) {
+        return updateDoc(doc(getTransactionsRef(backupId), id), data);
+    }
+    return changeTransaction(backupId, id, data);
+}
 
-    await updateDoc(transactionRef, data);
-};
-
-// Xóa giao dịch
-export const deleteTransaction = async (
-    backupId: string,
-    transactionId: string,
-): Promise<void> => {
-    const transactionRef = doc(getTransactionsRef(backupId), transactionId);
-
-    await deleteDoc(transactionRef);
-};
+export function deleteTransaction(backupId: string, id: string) {
+    return changeTransaction(backupId, id, null);
+}
 
 // search transactions by category
 export const getTransactionsByAccountAndCategory = async (

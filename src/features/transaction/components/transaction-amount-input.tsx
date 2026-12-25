@@ -1,3 +1,4 @@
+import { amountDigits, formatAmountInput } from '@/utils/format-currency';
 import { AppIcon } from '@/components/ui/icons';
 import { useTheme } from '@/theme/theme-provider';
 import { Text, TextInput, View } from 'react-native';
@@ -21,6 +22,7 @@ export const TransactionAmountInput = ({
 }: TransactionAmountInputProps) => {
     const { theme } = useTheme();
 
+    const formatted = formatAmountInput(value);
     const isExpense = type === 'EXPENSE';
 
     return (
@@ -43,15 +45,16 @@ export const TransactionAmountInput = ({
             {/* Amount input*/}
 
             <TextInput
-                value={value}
-                onChangeText={onChangeText}
+                value={formatted}
+                onChangeText={text => onChangeText(amountDigits(text))}
                 placeholder="0"
                 placeholderTextColor={theme.textMuted}
                 selectionColor={theme.primary}
-                keyboardType="numeric"
+                keyboardType="number-pad"
                 editable={editable}
-                className="text-4xl font-bold px-12"
+                className="flex-1 font-bold mx-14"
                 style={{
+                    fontSize: formatted.length > 10 ? 20 : formatted.length > 7 ? 26 : 36,
                     color: theme.text,
                     textAlign: 'center',
                 }}

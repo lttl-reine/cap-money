@@ -1,3 +1,4 @@
+import { usePhotoDraft } from '@/features/transaction/hooks/use-photo-draft';
 import { useLanguage } from '@/language';
 import { InvalidRoute } from '@/components/ui/invalid-route';
 import { isDocumentId } from '@/utils/route-params';
@@ -7,7 +8,7 @@ import { QueryState, RefreshNotice } from '@/components/ui/query-state';
 import { useAccounts } from '@/features/account/hooks/use-accounts';
 import { useCategories } from '@/features/category/hooks/use-categories';
 import { useCreateTransaction } from '@/features/transaction/hooks/use-create-transaction';
-import { Alert } from 'react-native';
+import { Alert, Keyboard } from 'react-native';
 import { useRef } from 'react';
 import CreateTransactionScreen from '@/features/transaction/create-transaction-screen';
 import { TransactionType } from '@/features/transaction/types/transaction.type';
@@ -22,6 +23,7 @@ export default function TransactionCreatePage() {
 
 function TransactionForm({ id }: { id: string }) {
     const { t } = useLanguage();
+    const { uri } = usePhotoDraft();
     const existing = useTransactionById(id);
     const update = useTransactionAction(id);
     const accounts = useAccounts();
@@ -44,6 +46,7 @@ function TransactionForm({ id }: { id: string }) {
     }) => {
         if (saving.current) return;
         saving.current = true;
+        Keyboard.dismiss();
         try {
             const selectedCategory = categories.data.find(
                 category => category.id === data.categoryId,
@@ -65,7 +68,7 @@ function TransactionForm({ id }: { id: string }) {
             if (id) {
                 await update.mutateAsync({ type: 'edit', changes: values });
             } else {
-                await create.mutateAsync(values);
+                await create.mutateAsync({ values, uri });
             }
 
             router.back();
@@ -82,7 +85,7 @@ function TransactionForm({ id }: { id: string }) {
             <CreateTransactionScreen
                 accounts={accounts.data}
                 initial={existing.data ?? undefined}
-                imageUri={existing.data?.photoPath}
+                imageUri={id ? existing.data?.photoPath : uri}
                 saving={create.isPending || update.isPending}
                 categories={categories.data}
                 onConfirm={handleCreateTransaction}

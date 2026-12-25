@@ -45,7 +45,7 @@ export default function ProfileScreen() {
     const [showLanguages, setShowLanguages] = useState(false);
     const { theme } = useTheme();
 
-    const { data: avatar } = useAvatar();
+    const { data: avatar, isError: avatarError, refetch } = useAvatar();
     const change = useChangeAvatar();
 
     const handleItemPress = (key: string) => {
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
                             backgroundColor: theme.primarySoft,
                         }}
                     >
-                        {avatar ? <Avatar uri={avatar} size={104} /> :
+                        {avatar ? <Avatar uri={avatar.uri} size={104} /> :
                             <AppIcon name="user" size={48} color={theme.primary} />}
                     </View>
                     <View className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
@@ -84,6 +84,17 @@ export default function ProfileScreen() {
                             <AppIcon name="pencil" size={15} color={theme.primaryForeground} />}
                     </View>
                 </Pressable>
+                {avatarError && (
+                    <Pressable accessibilityRole="button" className="py-3" onPress={() => void refetch()}>
+                        <Text style={{ color: theme.danger }}>{t('Could not load photo. Tap to retry.')}</Text>
+                    </Pressable>
+                )}
+                {avatar?.local && (
+                    <Pressable accessibilityRole="button" disabled={change.isPending}
+                        className="py-3 px-4" onPress={() => change.mutate(avatar.uri)}>
+                        <Text style={{ color: theme.primary }}>{t('Sync this photo')}</Text>
+                    </Pressable>
+                )}
                 {change.isError && (
                     <Text accessibilityRole="alert" style={{ color: theme.danger }}>
                         {t("Could not save your photo. Tap the avatar to try again.")}

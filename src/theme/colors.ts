@@ -20,11 +20,11 @@ export const colors = {
         mutedForeground: '#50617A',
         info: '#164FA9',
         infoSoft: '#E6F0FF',
-        warning: '#795200',
+        warning: '#F5CD47',
         warningSoft: '#FFF7D6',
-        success: '#096841',
+        success: '#4BCE97',
         successSoft: '#DDF6EA',
-        danger: '#B02536',
+        danger: '#F87168',
         dangerSoft: '#FFE8EB',
         mint: '#DCFFF1',
         aqua: '#E7F9FF',
@@ -32,7 +32,7 @@ export const colors = {
         lavender: '#F3F0FF',
         lemon: '#FFF7D6',
         ink: '#172B4D',
-        error: '#B02536'
+        error: '#F87168'
     },
     dark: {
         background: '#1A1D25',

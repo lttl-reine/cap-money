@@ -1,7 +1,8 @@
+import * as SplashScreen from 'expo-splash-screen';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, Text } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { BACKUP_ID } from '@/config/backup';
 import { useLanguage } from '@/language';
@@ -68,28 +69,42 @@ export function BackupGate({ children }: { children: ReactNode }) {
         }
     }
 
+    const checking = user === undefined || (user !== null && access === 'checking');
+    useEffect(() => {
+        if (!checking) {
+            SplashScreen.hide();
+            return;
+        }
+        // On slow connections show a neutral progress indicator after the native splash.
+        const timer = setTimeout(() => SplashScreen.hide(), 1500);
+        return () => clearTimeout(timer);
+    }, [checking]);
+
     if (user && access === 'allowed') return <>{children}</>;
-    const checking = user === undefined || (user && access === 'checking');
+    if (checking) {
+        return (
+            <View className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
+                <ActivityIndicator color={theme.primary} accessibilityLabel={t('Loading…')} />
+            </View>
+        );
+    }
     return (
         <ScrollView style={{ backgroundColor: theme.background }}
             contentContainerClassName="grow justify-center gap-4 px-6 py-16">
             <Text className="text-3xl font-bold" style={{ color: theme.text }}>Cap Money</Text>
-            {checking && <ActivityIndicator color={theme.primary} />}
             {user && <>
                 <Text selectable style={{ color: theme.text }}>{user.email}</Text>
-                {access !== 'checking' && <>
-                    <Text style={{ color: theme.textMuted }}>{access === 'unlinked'
-                        ? t('Backup access not confirmed. Ask the project administrator to verify your Firebase UID.')
-                        : t('Could not verify backup access. Check your connection.')}</Text>
-                    <Text selectable style={{ color: theme.text }}>UID: {user.uid}</Text>
-                    <Button title={t('Try again')} onPress={() => setAttempt(value => value + 1)} />
-                </>}
+                <Text style={{ color: theme.textMuted }}>{access === 'unlinked'
+                    ? t('Backup access not confirmed. Ask the project administrator to verify your Firebase UID.')
+                    : t('Could not verify backup access. Check your connection.')}</Text>
+                <Text selectable style={{ color: theme.text }}>UID: {user.uid}</Text>
+                <Button title={t('Try again')} onPress={() => setAttempt(value => value + 1)} />
             </>}
             {failed && <Text accessibilityRole="alert" style={{ color: theme.danger }}>
                 {t('Google authentication failed. Check your connection and app configuration.')}
             </Text>}
-            {user !== undefined && <Button variant="secondary" title={user ? t('Sign out') : t('Continue with Google')}
-                loading={busy} disabled={busy} onPress={authenticate} />}
+            <Button variant="secondary" title={user ? t('Sign out') : t('Continue with Google')}
+                loading={busy} disabled={busy} onPress={authenticate} />
         </ScrollView>
     );
 }

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { transactionPreview } from '../utils/transaction-preview';
 import { Image, Text, View } from 'react-native';
 
 import { AppIcon } from '@/components/ui/icons';
@@ -19,9 +21,8 @@ export function TransactionStack({
 }: TransactionStackProps) {
     const { theme } = useTheme();
 
-    const latestTransactions = [...transactions]
-        .sort((a, b) => b.date - a.date)
-        .slice(0, 2);
+    const [failedPhotos, setFailedPhotos] = useState<Record<string, string>>({});
+    const latestTransactions = transactionPreview(transactions);
 
     if (latestTransactions.length === 0) return null;
 
@@ -45,15 +46,18 @@ export function TransactionStack({
                             top: isSingle ? 3.5 : isFirst ? 0 : 7,
                             right: isSingle ? 3.5 : isFirst ? 7 : 0,
                             bottom: isSingle ? 3.5 : isFirst ? 7 : 0,
-                            zIndex: isFirst ? 1 : 2,
+                            zIndex: isFirst ? 2 : 1,
                             backgroundColor: hexToAlpha(category.colorHex, isFirst ? '90' : '70'),
                         }}
                     >
-                        {transaction.photoPath ? (
+                        {transaction.photoPath && failedPhotos[transaction.id] !== transaction.photoPath ? (
                             <Image
                                 source={{ uri: transaction.photoPath }}
                                 className="w-full h-full"
                                 resizeMode="cover"
+                                onError={() => setFailedPhotos(previous => ({
+                                    ...previous, [transaction.id]: transaction.photoPath ?? '',
+                                }))}
                             />
                         ) : (
                             <AppIcon

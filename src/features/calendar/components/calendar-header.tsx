@@ -26,7 +26,7 @@ const CalendarHeader = () => {
                     className='text-2xl font-semibold'>
                     {auth.currentUser?.displayName || auth.currentUser?.email}</Text>
             </View>
-            <Avatar uri={avatar} />
+            <Avatar uri={avatar?.uri} />
         </View >
     );
 }

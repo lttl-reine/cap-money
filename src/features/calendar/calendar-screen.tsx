@@ -95,7 +95,7 @@ const CalendarScreen = ({ categories, transactions, accounts, isLoading }: Calen
                 <CalendarGrid accountId={selectedAccountId} categories={categories} transactions={filteredTransactions} />
             </ScrollView>
 
-            <FloatingButton label="+" />
+            <FloatingButton />
         </View>
     );
 };
