@@ -1,3 +1,4 @@
+import { useTransactionPhoto } from '@/features/transaction/hooks/use-transaction-photo';
 import { usePhotoDraft } from '@/features/transaction/hooks/use-photo-draft';
 import { useLanguage } from '@/language';
 import { InvalidRoute } from '@/components/ui/invalid-route';
@@ -25,6 +26,7 @@ function TransactionForm({ id }: { id: string }) {
     const { t } = useLanguage();
     const { uri } = usePhotoDraft();
     const existing = useTransactionById(id);
+    const photo = useTransactionPhoto(id, existing.data?.photoPath);
     const update = useTransactionAction(id);
     const accounts = useAccounts();
     const categories = useCategories();
@@ -85,7 +87,7 @@ function TransactionForm({ id }: { id: string }) {
             <CreateTransactionScreen
                 accounts={accounts.data}
                 initial={existing.data ?? undefined}
-                imageUri={id ? existing.data?.photoPath : uri}
+                imageUri={id ? photo.uri : uri}
                 saving={create.isPending || update.isPending}
                 categories={categories.data}
                 onConfirm={handleCreateTransaction}

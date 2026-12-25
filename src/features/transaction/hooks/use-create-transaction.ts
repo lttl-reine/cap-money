@@ -15,7 +15,7 @@ export function useCreateTransaction(backupId = BACKUP_ID) {
         mutationFn: async ({ values, uri }: { values: CreateTransactionData; uri: string | null }) => {
             recordId.current ??= newTransactionId(backupId);
             const id = recordId.current;
-            // Reuse the same photo URL if the Firestore commit needs to be retried.
+            // Reuse the same object path if the Firestore commit needs to be retried.
             if (uri) uploaded.current ??= await uploadDraftPhoto(backupId, id, uri);
             try {
                 return await createTransaction(backupId, { ...values, photoPath: uploaded.current }, id);

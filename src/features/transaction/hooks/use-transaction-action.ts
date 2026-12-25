@@ -8,7 +8,7 @@ import type { Transaction, UpdateTransactionData } from '../types/transaction.ty
 
 type Action =
     | { type: 'edit'; changes: UpdateTransactionData }
-    | { type: 'photo'; jpeg: string }
+    | { type: 'photo'; uri: string }
     | { type: 'delete' };
 
 export function useTransactionAction(id: string, backup = BACKUP_ID) {
@@ -25,7 +25,7 @@ export function useTransactionAction(id: string, backup = BACKUP_ID) {
                 return action.changes;
             }
             const changes = action.type === 'photo'
-                ? await attachPhoto(backup, id, action.jpeg)
+                ? await attachPhoto(backup, id, action.uri)
                 : await deleteTransaction(backup, id).then(() => null);
             if (previous?.photoPath) {
                 void removeOwnedPhoto(backup, id, previous.photoPath).catch(() =>

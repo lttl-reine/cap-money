@@ -1,8 +1,9 @@
+import { TransactionPhoto } from '@/features/transaction/components/transaction-photo';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { router } from 'expo-router';
-import { FlatList, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { IconButton } from '@/components/ui/icon-button';
 import { AppIcon, isValidIcon } from '@/components/ui/icons';
 import { QueryState, RefreshNotice } from '@/components/ui/query-state';
@@ -61,13 +62,14 @@ export default function StatisticDetailScreen({ id, accountId, range, type }: Pr
                             </View>
                             {photos.length > 0 && <>
                                 <Text className="font-bold" style={{ color: theme.text }}>{t("Photos")}</Text>
-                                <ScrollView horizontal className="my-4">
-                                    {photos.map(item => (
-                                        <Pressable key={item.id} onPress={() => open(item.id)}>
-                                            <Image className="mr-3 h-32 w-32 rounded-xl" source={{ uri: item.photoPath! }} />
+                                <FlatList horizontal className="my-4" data={photos} keyExtractor={item => item.id}
+                                    renderItem={({ item }) => (
+                                        <Pressable className="mr-3 h-32 w-32 rounded-xl overflow-hidden items-center justify-center"
+                                            onPress={() => open(item.id)}>
+                                            <TransactionPhoto transaction={item} style={{ width: '100%', height: '100%' }}
+                                                fallback={<AppIcon name="camera" color={theme.textMuted} />} />
                                         </Pressable>
-                                    ))}
-                                </ScrollView>
+                                    )} />
                             </>}
                             <Text className="font-bold" style={{ color: theme.text }}>{t("All transactions (")}{rows.length})</Text>
                         </>}

@@ -1,3 +1,4 @@
+import { useTransactionPhoto } from './hooks/use-transaction-photo';
 import { useLanguage } from '@/language';
 import { usePullToRefresh } from '@/components/ui/use-pull-to-refresh';
 import { useMemo, useState } from 'react';
@@ -44,6 +45,7 @@ function TransactionDetail({ id }: { id: string }) {
     const [brokenPhoto, setBrokenPhoto] = useState('');
     const busy = picking || action.isPending;
     const item = query.data;
+    const { uri, loading } = useTransactionPhoto(id, item?.photoPath);
     const position = useMemo(() => {
         if (!item || !history.data?.some(row => row.id === id)) return null;
         return 1 + history.data.filter(row => row.date > item.date ||
@@ -58,12 +60,10 @@ function TransactionDetail({ id }: { id: string }) {
         try {
             const result = await ImagePicker.launchImageLibraryAsync({
                 mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1],
-                quality: 0.75, base64: true,
+                quality: 0.9,
             });
             if (result.canceled) return;
-            const jpeg = result.assets[0]?.base64;
-            if (!jpeg) throw new Error('Missing image');
-            await action.mutateAsync({ type: 'photo', jpeg });
+            await action.mutateAsync({ type: 'photo', uri: result.assets[0].uri });
             action.reset();
         } catch {
             setError(t("Could not attach the photo. Check photo access and your connection, then try again."));
@@ -101,7 +101,7 @@ function TransactionDetail({ id }: { id: string }) {
     const icon = category && isValidIcon(category.icon) ? category.icon : 'wallet';
     const accountIcon = account && isValidIcon(account.icon) ? account.icon : 'wallet';
     const tint = normalizeColor(category?.colorHex || theme.success).slice(0, 7);
-    const photo = item.photoPath && brokenPhoto !== item.photoPath ? item.photoPath : null;
+    const photo = uri && brokenPhoto !== uri ? uri : null;
     const surface = { backgroundColor: theme.surface };
 
     return (
@@ -114,7 +114,7 @@ function TransactionDetail({ id }: { id: string }) {
                             disabled={busy} className="p-3" onPress={() => setDialog('menu')}>
                             <AppIcon name="more" size={22} color={theme.text} />
                         </Pressable>
-                        <Pressable accessibilityLabel={photo ? t("Replace photo") : t("Add photo")} accessibilityRole="button"
+                        <Pressable accessibilityLabel={item.photoPath ? t("Replace photo") : t("Add photo")} accessibilityRole="button"
                             disabled={busy} className="p-3" onPress={pickPhoto}>
                             {picking ? <ActivityIndicator color={theme.primary} /> :
                                 <AppIcon name="image" size={20} color={theme.text} />}
@@ -157,7 +157,7 @@ function TransactionDetail({ id }: { id: string }) {
                     </View>
                 </View>
                 {!!item.note && <Text className="mt-4 text-center" style={{ color: theme.text }}>{item.note}</Text>}
-                {!!item.photoPath && !photo && <Text className="mt-3 text-center" style={{ color: theme.textMuted }}>{t("Photo unavailable")}</Text>}
+                {!!item.photoPath && !loading && !photo && <Text className="mt-3 text-center" style={{ color: theme.textMuted }}>{t("Photo unavailable")}</Text>}
                 <View className="flex-1 min-h-8" />
                 {position !== null && <View className="self-center flex-row items-center gap-2 rounded-full px-4 py-2"
                     style={{ backgroundColor: theme.surfaceStrong }}>

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { TransactionPhoto } from '@/features/transaction/components/transaction-photo';
 import { transactionPreview } from '../utils/transaction-preview';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AppIcon } from '@/components/ui/icons';
 import { Category } from '@/features/category/types/category.type';
@@ -21,7 +21,6 @@ export function TransactionStack({
 }: TransactionStackProps) {
     const { theme } = useTheme();
 
-    const [failedPhotos, setFailedPhotos] = useState<Record<string, string>>({});
     const latestTransactions = transactionPreview(transactions);
 
     if (latestTransactions.length === 0) return null;
@@ -50,22 +49,11 @@ export function TransactionStack({
                             backgroundColor: hexToAlpha(category.colorHex, isFirst ? '90' : '70'),
                         }}
                     >
-                        {transaction.photoPath && failedPhotos[transaction.id] !== transaction.photoPath ? (
-                            <Image
-                                source={{ uri: transaction.photoPath }}
-                                className="w-full h-full"
-                                resizeMode="cover"
-                                onError={() => setFailedPhotos(previous => ({
-                                    ...previous, [transaction.id]: transaction.photoPath ?? '',
-                                }))}
-                            />
-                        ) : (
-                            <AppIcon
-                                name={category.icon}
-                                size={16}
-                                color={category.colorHex}
-                            />
-                        )}
+                        <TransactionPhoto
+                            transaction={transaction}
+                            style={{ width: '100%', height: '100%' }}
+                            fallback={<AppIcon name={category.icon} size={16} color={category.colorHex} />}
+                        />
                     </View>
                 );
             })}
